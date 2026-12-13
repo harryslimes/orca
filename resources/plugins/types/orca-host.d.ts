@@ -138,7 +138,7 @@ declare module 'orca/host' {
     }
     /** Delivers a workspace, agent or editor event to this panel as `orca.on(event)`; needs the event's read capability, when it has one. The frame APIs call it for you. Since host API 1.2. */
     "events.subscribe": {
-      params: { event: "workspace.created" | "workspace.removed" | "agent.status.changed" | "workspace.changed" | "editor.typography.changed" }
+      params: { event: "workspace.created" | "workspace.removed" | "agent.status.changed" | "workspace.changed" | "editor.typography.changed" | "tab.changed" }
       result: { ok: true }
       surfaces: "panel" | "editor"
     }
@@ -292,6 +292,18 @@ declare module 'orca/host' {
       result: { opened: true; workspaceId: string; tabId: string; kind: "chat" | "terminal" }
       surfaces: "worker"
     }
+    /** Lists the tabs of a workspace (every kind, in tab-bar order, by group) with the labels the tab bar shows, and which one is active. Pass `workspaceId` to read a workspace that is not focused. Since host API 1.11. */
+    "tabs.list": {
+      params: { workspaceId?: string } | undefined
+      result: { workspaceId: string; activeTabId: string | null; tabs: { tabId: string; kind: "terminal" | "chat" | "editor" | "browser" | "markdown" | "other"; label: string; groupId: string; index: number; pinned: boolean; active: boolean; agentSessionId: string | null }[]; truncated: boolean }
+      surfaces: "worker" | "panel" | "editor"
+    }
+    /** Selects a tab, switching to its workspace first if needed, as a click on it does; desktop app only. Since host API 1.11. */
+    "tabs.activate": {
+      params: { tabId: string; workspaceId?: string }
+      result: { activated: true }
+      surfaces: "worker" | "panel" | "editor"
+    }
     /** Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. Since host API 1.11. */
     "project.open": {
       params: { projectId: string }
@@ -328,6 +340,8 @@ declare module 'orca/host' {
     "workspace.changed": { context: { workspaceId?: string; branch: string; displayName: string; terminals: { id: string; title?: string }[] } | null }
     /** What Orca's file editor uses changed (a setting or the editor zoom); the payload is what `editor.readTypography` now answers. Needs no capability. */
     "editor.typography.changed": { fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean }
+    /** The active tab of the focused workspace changed, within one workspace too (a click on another tab, or a switch of workspace); `workspaceId` is the id `workspace.list` gives it and `activeTabId` is what `tabs.list` names active, null when none. Needs `workspace:read`. */
+    "tab.changed": { workspaceId: string; activeTabId: string | null }
   }
   export type PluginEventName = keyof PluginEvents
 

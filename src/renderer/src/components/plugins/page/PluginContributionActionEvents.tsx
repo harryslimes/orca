@@ -40,6 +40,11 @@ function eventTitle(event: PluginEventName, t: Translate = translate): string {
         'auto.components.settings.PluginContributionActionEvents.editorTypographyChanged',
         'When the editor font or zoom changes'
       )
+    case 'tab.changed':
+      return t(
+        'auto.components.settings.PluginContributionActionEvents.tabChanged',
+        'When the active tab changes'
+      )
   }
 }
 

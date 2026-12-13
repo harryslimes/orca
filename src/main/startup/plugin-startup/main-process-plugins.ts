@@ -28,6 +28,7 @@ import {
 import { projectPluginAgentStatusChangedPayload } from '../../plugins/events/plugin-agent-status-event'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
+import { watchPluginTabChange } from '../../plugins/runtime/plugin-tab-events'
 import {
   bindPluginRuntime,
   createPluginAgentStatusForwarder,
@@ -285,5 +286,6 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     onSessionWritten: (listener) => store.onWorkspaceSessionWritten(listener),
     onStateWritten: (listener) => store.onStateWritten(listener)
   })
+  watchPluginTabChange({ delegate: pluginDelegate, events: pluginService, store })
   runtime.onWorktreeLifecycle(emitPluginWorktreeLifecycle)
 }

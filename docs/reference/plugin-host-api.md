@@ -55,6 +55,8 @@ Methods whose capability is `none` need no capability but still need the plugin 
 | [`agent.listSessions`](#agentlistsessions) | `history:read` | worker | no | 1.9 | Past agent sessions in Orca's Agent Session History on this computer (WSL distributions included on Windows), newest first: title, agent, workspace, branch, times, message and token counts, and whether an Orca terminal here runs it. Leaves out Antigravity IDE conversations and subagent transcripts, and never gives the conversation or file paths, though a title can be the start of its first message. `agent.resume` resumes one by its `sessionId`, for agents that resume by id. |
 | [`editor.readTypography`](#editorreadtypography) | none | worker, panel, editor | no | 1.6 | The font family, size, weight, line height, ligatures, word wrap and minimap Orca's file editor uses now, editor zoom included. `editor.typography.changed` reports each change after. |
 | [`agent.open`](#agentopen) | `agent:read` | worker | yes | 1.11 | Switches the window to the workspace of a chat or terminal agent and selects its tab. Never sends anything to the agent or starts or wakes it; `action_failed` when no tab in the window shows it. |
+| [`tabs.list`](#tabslist) | `workspace:read` | worker, panel, editor | no | 1.11 | Lists the tabs of a workspace (every kind, in tab-bar order, by group) with the labels the tab bar shows, and which one is active. Pass `workspaceId` to read a workspace that is not focused. |
+| [`tabs.activate`](#tabsactivate) | `workspace:write` | worker, panel, editor | yes | 1.11 | Selects a tab, switching to its workspace first if needed, as a click on it does; desktop app only. |
 | [`project.open`](#projectopen) | `workspace:write` | worker | yes | 1.11 | Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. |
 
 ### `workspace.readContext`
@@ -198,7 +200,7 @@ The agents in the focused workspace, or in the one `workspaceId` names (rejected
 Delivers a workspace, agent or editor event to this panel as `orca.on(event)`; needs the event's read capability, when it has one. The frame APIs call it for you.
 
 ```ts
-(params: { event: "workspace.created" | "workspace.removed" | "agent.status.changed" | "workspace.changed" | "editor.typography.changed" }) => { ok: true }
+(params: { event: "workspace.created" | "workspace.removed" | "agent.status.changed" | "workspace.changed" | "editor.typography.changed" | "tab.changed" }) => { ok: true }
 ```
 
 ### `statusBar.update`
@@ -401,6 +403,22 @@ Switches the window to the workspace of a chat or terminal agent and selects its
 (params: { orcaSessionId: string } | { sessionId: string }) => { opened: true; workspaceId: string; tabId: string; kind: "chat" | "terminal" }
 ```
 
+### `tabs.list`
+
+Lists the tabs of a workspace (every kind, in tab-bar order, by group) with the labels the tab bar shows, and which one is active. Pass `workspaceId` to read a workspace that is not focused.
+
+```ts
+(params?: { workspaceId?: string }) => { workspaceId: string; activeTabId: string | null; tabs: { tabId: string; kind: "terminal" | "chat" | "editor" | "browser" | "markdown" | "other"; label: string; groupId: string; index: number; pinned: boolean; active: boolean; agentSessionId: string | null }[]; truncated: boolean }
+```
+
+### `tabs.activate`
+
+Selects a tab, switching to its workspace first if needed, as a click on it does; desktop app only.
+
+```ts
+(params: { tabId: string; workspaceId?: string }) => { activated: true }
+```
+
 ### `project.open`
 
 Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does.
@@ -420,6 +438,7 @@ A worker receives the events its manifest lists in `contributes.events` through 
 | `agent.status.changed` | `{ workspaceId: string \| null; workspaceListId?: string; paneKey: string; terminalId?: string; title?: string; state: "working" \| "blocked" \| "waiting" \| "done"; receivedAt: number; mainAgent?: { state: "working" \| "blocked" \| "waiting" \| "done"; outcome?: "success" \| "failure" \| "cancellation" \| "superseded" \| "interruption" \| "unconfirmed"; stateStartedAt: number }; sessionId?: string }` | An agent in a terminal pane changed status; `workspaceId` is null when Orca cannot tie the pane to a workspace, `workspaceListId` (host API 1.7) is the id `workspace.list` gives that workspace, `terminalId` names its terminal when Orca lists it, and `sessionId` (host API 1.8) is what `agent.resume` takes. `blocked` and `waiting` both mean the agent needs a person; which one appears depends on the agent. |
 | `workspace.changed` | `{ context: { workspaceId?: string; branch: string; displayName: string; terminals: { id: string; title?: string }[] } \| null }` | The focused workspace changed, or its terminals were opened, closed or renamed; `context` is what `workspace.readContext` now answers, its `workspaceId` included. Each new subscriber first gets the current context. |
 | `editor.typography.changed` | `{ fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" \| "off"; minimap: boolean }` | What Orca's file editor uses changed (a setting or the editor zoom); the payload is what `editor.readTypography` now answers. Needs no capability. |
+| `tab.changed` | `{ workspaceId: string; activeTabId: string \| null }` | The active tab of the focused workspace changed, within one workspace too (a click on another tab, or a switch of workspace); `workspaceId` is the id `workspace.list` gives it and `activeTabId` is what `tabs.list` names active, null when none. Needs `workspace:read`. |
 
 ## Hooks
 

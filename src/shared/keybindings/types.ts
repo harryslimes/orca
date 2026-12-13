@@ -126,6 +126,7 @@ export type KeybindingActionId =
   | 'terminal.focusPreviousPane'
   | 'terminal.equalizePaneSizes'
   | 'terminal.expandPane'
+  | 'pane.toggleMaximize'
   | 'terminal.setTitle'
   | 'terminal.clearPaneTitle'
   | 'terminal.copySessionId'

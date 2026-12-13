@@ -54,6 +54,7 @@ Methods whose capability is `none` need no capability but still need the plugin 
 | [`automation.delete`](#automationdelete) | `automation:write` | worker | yes | 1.8 | Deletes an automation. Orca first asks the person about an automation this plugin did not create (or created before it was removed or disabled); if they decline or cannot be asked, or it changes while they are asked, nothing changes and `reason` says why. |
 | [`agent.listSessions`](#agentlistsessions) | `history:read` | worker | no | 1.9 | Past agent sessions in Orca's Agent Session History on this computer (WSL distributions included on Windows), newest first: title, agent, workspace, branch, times, message and token counts, and whether an Orca terminal here runs it. Leaves out Antigravity IDE conversations and subagent transcripts, and never gives the conversation or file paths, though a title can be the start of its first message. `agent.resume` resumes one by its `sessionId`, for agents that resume by id. |
 | [`editor.readTypography`](#editorreadtypography) | none | worker, panel, editor | no | 1.6 | The font family, size, weight, line height, ligatures, word wrap and minimap Orca's file editor uses now, editor zoom included. `editor.typography.changed` reports each change after. |
+| [`project.open`](#projectopen) | `workspace:write` | worker | yes | 1.11 | Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. |
 
 ### `workspace.readContext`
 
@@ -292,7 +293,7 @@ Opens a file of a workspace in an editor tab of Orca's window; desktop app only.
 Runs one of Orca's built-in actions in its window, never a plugin's replacement of it; desktop app only.
 
 ```ts
-(params: { action: "worktree.history.back" | "worktree.history.forward" | "sidebar.left.toggle" | "sidebar.sleepingWorkspaces.toggle" | "floatingWorkspace.maximize" | "tab.rename" | "workspace.rename" | "workspace.openBoard" | "view.tasks" | "sidebar.right.toggle" | "sidebar.explorer.toggle" | "sidebar.search.toggle" | "sidebar.sourceControl.toggle" | "sidebar.checks.toggle" | "sidebar.ports.toggle" }) => { ran: true }
+(params: { action: "worktree.history.back" | "worktree.history.forward" | "sidebar.left.toggle" | "sidebar.sleepingWorkspaces.toggle" | "floatingWorkspace.maximize" | "tab.rename" | "workspace.rename" | "workspace.openBoard" | "view.tasks" | "sidebar.right.toggle" | "sidebar.explorer.toggle" | "sidebar.search.toggle" | "sidebar.sourceControl.toggle" | "sidebar.checks.toggle" | "sidebar.ports.toggle" | "tab.nextAllTypes" | "tab.previousAllTypes" | "tab.nextSameType" | "tab.previousSameType" | "tab.previousRecent" | "tab.nextTerminal" | "tab.previousTerminal" | "tab.close" | "tab.reopenClosed" | "tab.moveLeft" | "tab.moveRight" | "app.settings" | "view.plugins" | "dashboard.toggle" | "worktree.palette" | "worktree.quickOpen" | "floatingTerminal.toggle" | "floatingWorkspace.minimize" | "sidebar.childWorkspaces.toggle" | "editor.toggleChangesView" }) => { ran: true }
 ```
 
 ### `project.setHidden`
@@ -391,6 +392,14 @@ The font family, size, weight, line height, ligatures, word wrap and minimap Orc
 (params?: {}) => { fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean }
 ```
 
+### `project.open`
+
+Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does.
+
+```ts
+(params: { projectId: string }) => { opened: true; workspaceId: string }
+```
+
 ## Events
 
 A worker receives the events its manifest lists in `contributes.events` through `orca.events.on(event, handler)`, which returns `{ dispose() }`. Each needs `main`, the `trusted-worker` profile and its domain's capability (`workspace:read` or `agent:read`; editor events need none). `orca plugin types` writes the payloads as `PluginEvents` in `orca/host`.
@@ -463,4 +472,4 @@ The first Orca release with each minor, which is what `engines.orca` must reach 
 | 1.8 | 1.4.259 |
 | 1.9 | 1.4.259 |
 | 1.10 | 1.4.260 |
-| 1.11 | 1.4.309 |
+| 1.11 | 1.4.310 |

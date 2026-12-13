@@ -31,8 +31,8 @@ import type {
   PhysicalModifierToken
 } from '../../../../shared/keybindings/types'
 import { shortcutPlatform } from '../../app-shell/chrome/app-window-chrome'
-import '../../hooks/app-commands/use-app-shortcut-actions'
 import type { useAppShortcutActions } from '../../hooks/app-commands/use-app-shortcut-actions'
+import { createTabAndViewCommandEntries } from './tab-and-view-command-entries'
 
 type AppStoreState = ReturnType<typeof useAppStore.getState>
 
@@ -312,6 +312,7 @@ export function createAppCommandHandlers(
           : revealRightSidebarTab('sidebar.sourceControl.toggle', 'source-control')
     ],
     ['sidebar.checks.toggle', () => revealRightSidebarTab('sidebar.checks.toggle', 'checks')],
-    ['sidebar.ports.toggle', () => revealRightSidebarTab('sidebar.ports.toggle', 'ports')]
+    ['sidebar.ports.toggle', () => revealRightSidebarTab('sidebar.ports.toggle', 'ports')],
+    ...createTabAndViewCommandEntries(state, claim)
   ])
 }

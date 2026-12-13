@@ -1,5 +1,6 @@
 import type { KeybindingActionId, PluginKeybindingActionId } from '../../keybindings/types'
 import { PLUGIN_SCHEMA_SINCE_V1 } from '../manifest/plugin-schema-field-docs'
+import { PLUGIN_HOST_API_1_11_SINCE } from '../workers/plugin-host-api-1-11'
 
 /** Closed renderer-owned actions prevent declarative aliases targeting component-private shortcuts. */
 export const PLUGIN_COMMAND_ALIAS_ACTION_IDS = [
@@ -41,22 +42,70 @@ export const PLUGIN_COMMAND_ACTION_SINCE: Record<PluginCommandAliasActionId, str
   'sidebar.ports.toggle': PLUGIN_SCHEMA_SINCE_V1
 }
 
-export const PLUGIN_RUNNABLE_ACTION_IDS = [...PLUGIN_COMMAND_ALIAS_ACTION_IDS] as const
+/** Host API 1.11 adds these to `commands.run` only; they never become command aliases. */
+const PLUGIN_HOST_API_1_11_RUNNABLE_ACTION_IDS = [
+  'tab.nextAllTypes',
+  'tab.previousAllTypes',
+  'tab.nextSameType',
+  'tab.previousSameType',
+  'tab.previousRecent',
+  'tab.nextTerminal',
+  'tab.previousTerminal',
+  'tab.close',
+  'tab.reopenClosed',
+  'tab.moveLeft',
+  'tab.moveRight',
+  'app.settings',
+  'view.plugins',
+  'dashboard.toggle',
+  'worktree.palette',
+  'worktree.quickOpen',
+  'floatingTerminal.toggle',
+  'floatingWorkspace.minimize',
+  'sidebar.childWorkspaces.toggle',
+  'editor.toggleChangesView'
+] as const satisfies readonly KeybindingActionId[]
+
+export const PLUGIN_RUNNABLE_ACTION_IDS = [
+  ...PLUGIN_COMMAND_ALIAS_ACTION_IDS,
+  ...PLUGIN_HOST_API_1_11_RUNNABLE_ACTION_IDS
+] as const
 
 export type PluginRunnableActionId = (typeof PLUGIN_RUNNABLE_ACTION_IDS)[number]
 
 export const PLUGIN_RUNNABLE_ACTION_SINCE: Record<PluginRunnableActionId, string> = {
-  ...PLUGIN_COMMAND_ACTION_SINCE
+  ...PLUGIN_COMMAND_ACTION_SINCE,
+  'tab.nextAllTypes': PLUGIN_HOST_API_1_11_SINCE,
+  'tab.previousAllTypes': PLUGIN_HOST_API_1_11_SINCE,
+  'tab.nextSameType': PLUGIN_HOST_API_1_11_SINCE,
+  'tab.previousSameType': PLUGIN_HOST_API_1_11_SINCE,
+  'tab.previousRecent': PLUGIN_HOST_API_1_11_SINCE,
+  'tab.nextTerminal': PLUGIN_HOST_API_1_11_SINCE,
+  'tab.previousTerminal': PLUGIN_HOST_API_1_11_SINCE,
+  'tab.close': PLUGIN_HOST_API_1_11_SINCE,
+  'tab.reopenClosed': PLUGIN_HOST_API_1_11_SINCE,
+  'tab.moveLeft': PLUGIN_HOST_API_1_11_SINCE,
+  'tab.moveRight': PLUGIN_HOST_API_1_11_SINCE,
+  'app.settings': PLUGIN_HOST_API_1_11_SINCE,
+  'view.plugins': PLUGIN_HOST_API_1_11_SINCE,
+  'dashboard.toggle': PLUGIN_HOST_API_1_11_SINCE,
+  'worktree.palette': PLUGIN_HOST_API_1_11_SINCE,
+  'worktree.quickOpen': PLUGIN_HOST_API_1_11_SINCE,
+  'floatingTerminal.toggle': PLUGIN_HOST_API_1_11_SINCE,
+  'floatingWorkspace.minimize': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.childWorkspaces.toggle': PLUGIN_HOST_API_1_11_SINCE,
+  'editor.toggleChangesView': PLUGIN_HOST_API_1_11_SINCE
 }
 
 const PLUGIN_COMMAND_ALIAS_ACTION_ID_SET = new Set<string>(PLUGIN_COMMAND_ALIAS_ACTION_IDS)
+const PLUGIN_RUNNABLE_ACTION_ID_SET = new Set<string>(PLUGIN_RUNNABLE_ACTION_IDS)
 
 export function isPluginCommandAliasActionId(value: string): value is PluginCommandAliasActionId {
   return PLUGIN_COMMAND_ALIAS_ACTION_ID_SET.has(value)
 }
 
 export function isPluginRunnableActionId(value: string): value is PluginRunnableActionId {
-  return PLUGIN_COMMAND_ALIAS_ACTION_ID_SET.has(value)
+  return PLUGIN_RUNNABLE_ACTION_ID_SET.has(value)
 }
 
 export function pluginCommandKeybindingActionId(

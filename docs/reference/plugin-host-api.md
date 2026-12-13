@@ -54,6 +54,7 @@ Methods whose capability is `none` need no capability but still need the plugin 
 | [`automation.delete`](#automationdelete) | `automation:write` | worker | yes | 1.8 | Deletes an automation. Orca first asks the person about an automation this plugin did not create (or created before it was removed or disabled); if they decline or cannot be asked, or it changes while they are asked, nothing changes and `reason` says why. |
 | [`agent.listSessions`](#agentlistsessions) | `history:read` | worker | no | 1.9 | Past agent sessions in Orca's Agent Session History on this computer (WSL distributions included on Windows), newest first: title, agent, workspace, branch, times, message and token counts, and whether an Orca terminal here runs it. Leaves out Antigravity IDE conversations and subagent transcripts, and never gives the conversation or file paths, though a title can be the start of its first message. `agent.resume` resumes one by its `sessionId`, for agents that resume by id. |
 | [`editor.readTypography`](#editorreadtypography) | none | worker, panel, editor | no | 1.6 | The font family, size, weight, line height, ligatures, word wrap and minimap Orca's file editor uses now, editor zoom included. `editor.typography.changed` reports each change after. |
+| [`agent.open`](#agentopen) | `agent:read` | worker | yes | 1.11 | Switches the window to the workspace of a chat or terminal agent and selects its tab. Never sends anything to the agent or starts or wakes it; `action_failed` when no tab in the window shows it. |
 | [`project.open`](#projectopen) | `workspace:write` | worker | yes | 1.11 | Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. |
 
 ### `workspace.readContext`
@@ -293,7 +294,7 @@ Opens a file of a workspace in an editor tab of Orca's window; desktop app only.
 Runs one of Orca's built-in actions in its window, never a plugin's replacement of it; desktop app only.
 
 ```ts
-(params: { action: "worktree.history.back" | "worktree.history.forward" | "sidebar.left.toggle" | "sidebar.sleepingWorkspaces.toggle" | "floatingWorkspace.maximize" | "tab.rename" | "workspace.rename" | "workspace.openBoard" | "view.tasks" | "sidebar.right.toggle" | "sidebar.explorer.toggle" | "sidebar.search.toggle" | "sidebar.sourceControl.toggle" | "sidebar.checks.toggle" | "sidebar.ports.toggle" | "tab.nextAllTypes" | "tab.previousAllTypes" | "tab.nextSameType" | "tab.previousSameType" | "tab.previousRecent" | "tab.nextTerminal" | "tab.previousTerminal" | "tab.close" | "tab.reopenClosed" | "tab.moveLeft" | "tab.moveRight" | "app.settings" | "view.plugins" | "dashboard.toggle" | "worktree.palette" | "worktree.quickOpen" | "floatingTerminal.toggle" | "floatingWorkspace.minimize" | "sidebar.childWorkspaces.toggle" | "editor.toggleChangesView" }) => { ran: true }
+(params: { action: "worktree.history.back" | "worktree.history.forward" | "sidebar.left.toggle" | "sidebar.sleepingWorkspaces.toggle" | "floatingWorkspace.maximize" | "tab.rename" | "workspace.rename" | "workspace.openBoard" | "view.tasks" | "sidebar.right.toggle" | "sidebar.explorer.toggle" | "sidebar.search.toggle" | "sidebar.sourceControl.toggle" | "sidebar.checks.toggle" | "sidebar.ports.toggle" | "tab.nextAllTypes" | "tab.previousAllTypes" | "tab.nextSameType" | "tab.previousSameType" | "tab.previousRecent" | "tab.nextTerminal" | "tab.previousTerminal" | "tab.close" | "tab.reopenClosed" | "tab.moveLeft" | "tab.moveRight" | "app.settings" | "view.plugins" | "dashboard.toggle" | "worktree.palette" | "worktree.quickOpen" | "floatingTerminal.toggle" | "floatingWorkspace.minimize" | "sidebar.childWorkspaces.toggle" | "editor.toggleChangesView" | "pane.toggleMaximize" }) => { ran: true }
 ```
 
 ### `project.setHidden`
@@ -390,6 +391,14 @@ The font family, size, weight, line height, ligatures, word wrap and minimap Orc
 
 ```ts
 (params?: {}) => { fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean }
+```
+
+### `agent.open`
+
+Switches the window to the workspace of a chat or terminal agent and selects its tab. Never sends anything to the agent or starts or wakes it; `action_failed` when no tab in the window shows it.
+
+```ts
+(params: { orcaSessionId: string } | { sessionId: string }) => { opened: true; workspaceId: string; tabId: string; kind: "chat" | "terminal" }
 ```
 
 ### `project.open`

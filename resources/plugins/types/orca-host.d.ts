@@ -286,6 +286,12 @@ declare module 'orca/host' {
       result: { fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean }
       surfaces: "worker" | "panel" | "editor"
     }
+    /** Switches the window to the workspace of a chat or terminal agent and selects its tab. Never sends anything to the agent or starts or wakes it; `action_failed` when no tab in the window shows it. Since host API 1.11. */
+    "agent.open": {
+      params: { orcaSessionId: string } | { sessionId: string }
+      result: { opened: true; workspaceId: string; tabId: string; kind: "chat" | "terminal" }
+      surfaces: "worker"
+    }
     /** Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. Since host API 1.11. */
     "project.open": {
       params: { projectId: string }

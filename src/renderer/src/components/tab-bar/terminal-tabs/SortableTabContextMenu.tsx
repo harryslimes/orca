@@ -15,6 +15,7 @@ import type { NativeChatTabSession } from '../session-actions/tab-session-histor
 import { CopyTabIdMenuItem } from '../pane-actions/CopyTabIdMenuItem'
 import { useAllowAutoClose } from './use-allow-auto-close'
 import { CloseSplitPaneMenuItem } from '../pane-actions/CloseSplitPaneMenuItem'
+import { PaneMaximizeMenuItem } from '../pane-actions/PaneMaximizeMenuItem'
 import { TabColorPickerRow } from './TabColorPickerRow'
 
 type SortableTabContextMenuProps = {
@@ -171,6 +172,11 @@ export function SortableTabContextMenu({
         {t('auto.components.tab.bar.SortableTabContextMenu.8d16f9cd30', 'Close Others')}
       </ContextMenuItem>
       <CloseSplitPaneMenuItem menuKind="context" onCloseSplitPane={onCloseSplitPane} />
+      <PaneMaximizeMenuItem
+        worktreeId={tab.worktreeId}
+        groupId={groupId}
+        onActivate={() => onActivate(tab.id)}
+      />
       <ContextMenuSeparator />
       {closable ? (
         <ContextMenuItem onSelect={onRenameOpen}>

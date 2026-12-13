@@ -4,6 +4,10 @@ import { WorktreeSplitSurface } from './TerminalWorktreeSplitSurface'
 import { selectParkedEquivalentMountTabIds } from '../workspace-mounting/startup-terminal-tab-hold'
 import { hasPendingBackgroundMounts } from '../workspace-mounting/activation-deferred-tab-admission'
 import type { TerminalController } from './use-terminal-controller'
+import {
+  layoutWhileMaximized,
+  usePaneMaximizeSubscription
+} from '../../../lib/workspace/layout/pane-maximize'
 
 export function TerminalSplitWorkspaceSurfaces({
   controller
@@ -30,6 +34,7 @@ export function TerminalSplitWorkspaceSurfaces({
   } = controller
   // Every browser guest has this and TerminalSurface as ancestors; both must allow compositing for remote control to receive frames.
   const retainBrowserGuestPaint = useAnyBrowserGuestNeedsPaint(!effectiveActiveLayout)
+  usePaneMaximizeSubscription()
   if (!anyMountedWorktreeHasLayout) {
     return null
   }
@@ -48,10 +53,15 @@ export function TerminalSplitWorkspaceSurfaces({
       {workspaceSurfaces
         .filter((workspace) => mountedWorktreeIdsRef.current.has(workspace.id))
         .map((workspace) => {
-          const layout = getEffectiveLayoutForWorktree(workspace.id)
-          if (!layout) {
+          const splitLayout = getEffectiveLayoutForWorktree(workspace.id)
+          if (!splitLayout) {
             return null
           }
+          const layout = layoutWhileMaximized(
+            workspace.id,
+            activeGroupIdByWorktree[workspace.id],
+            splitLayout
+          )
           const isVisible = activeView === 'terminal' && workspace.id === renderedActiveWorktreeId
           const shouldMeasureHiddenWorktree =
             !isVisible && measurableBackgroundWorktreeIdsRef.current.has(workspace.id)

@@ -35,7 +35,7 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     scope: 'global',
     allowInTerminal: true,
     searchKeywords: ['shortcut', 'pane', 'maximize', 'restore', 'zoom', 'expand', 'split'],
-    defaultBindings: platformBindings(['Mod+Shift+Enter'])
+    defaultBindings: platformBindings(['Mod+Alt+Enter'])
   },
   {
     id: 'terminal.setTitle',

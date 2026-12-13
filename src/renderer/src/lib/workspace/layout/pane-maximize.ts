@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import type { TabGroupLayoutNode } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 
 export type MaximizedPane = { worktreeId: string; groupId: string }
@@ -57,4 +58,9 @@ export function layoutWhileMaximized(
     return layout
   }
   return { type: 'leaf', groupId: maximized.groupId }
+}
+
+/** Re-renders the caller when maximize toggles, so the split view picks up the filtered layout. */
+export function usePaneMaximizeSubscription(): void {
+  useSyncExternalStore(subscribeMaximizedPane, getMaximizedPane)
 }

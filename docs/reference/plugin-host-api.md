@@ -292,7 +292,7 @@ Opens a file of a workspace in an editor tab of Orca's window; desktop app only.
 Runs one of Orca's built-in actions in its window, never a plugin's replacement of it; desktop app only.
 
 ```ts
-(params: { action: "worktree.history.back" | "worktree.history.forward" | "sidebar.left.toggle" | "sidebar.sleepingWorkspaces.toggle" | "floatingWorkspace.maximize" | "tab.rename" | "workspace.rename" | "workspace.openBoard" | "view.tasks" | "sidebar.right.toggle" | "sidebar.explorer.toggle" | "sidebar.search.toggle" | "sidebar.sourceControl.toggle" | "sidebar.checks.toggle" | "sidebar.ports.toggle" }) => { ran: true }
+(params: { action: "worktree.history.back" | "worktree.history.forward" | "sidebar.left.toggle" | "sidebar.sleepingWorkspaces.toggle" | "floatingWorkspace.maximize" | "tab.rename" | "workspace.rename" | "workspace.openBoard" | "view.tasks" | "sidebar.right.toggle" | "sidebar.explorer.toggle" | "sidebar.search.toggle" | "sidebar.sourceControl.toggle" | "sidebar.checks.toggle" | "sidebar.ports.toggle" | "tab.nextAllTypes" | "tab.previousAllTypes" | "tab.nextSameType" | "tab.previousSameType" | "tab.previousRecent" | "tab.nextTerminal" | "tab.previousTerminal" | "tab.close" | "tab.reopenClosed" | "tab.moveLeft" | "tab.moveRight" | "app.settings" | "view.plugins" | "dashboard.toggle" | "worktree.palette" | "worktree.quickOpen" | "floatingTerminal.toggle" | "floatingWorkspace.minimize" | "sidebar.childWorkspaces.toggle" | "editor.toggleChangesView" }) => { ran: true }
 ```
 
 ### `project.setHidden`
@@ -463,3 +463,4 @@ The first Orca release with each minor, which is what `engines.orca` must reach 
 | 1.8 | 1.4.259 |
 | 1.9 | 1.4.259 |
 | 1.10 | 1.4.260 |
+| 1.11 | 1.4.310 |

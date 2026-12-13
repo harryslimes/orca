@@ -15,13 +15,16 @@ import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/wor
 import { canNavigateWorktreeHistory } from '../../app-shell/chrome/titlebar-worktree-history-controls'
 import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
 
+export function openQuickOpenFromShortcut(store: ReturnType<typeof useAppStore.getState>): void {
+  if (store.activeView === 'terminal' && store.activeWorktreeId !== null) {
+    store.openModal('quick-open')
+  }
+}
+
 export function registerWorkspaceShortcutIpcBridge(unsubs: (() => void)[]): void {
   unsubs.push(
     window.api.ui.onOpenQuickOpen(() => {
-      const store = useAppStore.getState()
-      if (store.activeView === 'terminal' && store.activeWorktreeId !== null) {
-        store.openModal('quick-open')
-      }
+      openQuickOpenFromShortcut(useAppStore.getState())
     })
   )
 

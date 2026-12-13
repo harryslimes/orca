@@ -11,11 +11,16 @@ type TabStore = Pick<
 
 const TAB_CHANGE_DEBOUNCE_MS = 50
 
+/** The focused group's active tab, as the session keeps it: a tab click moves the group's `activeTabId`. */
 function activeTabIdOf(store: TabStore, worktreeId: string): string | null {
   for (const hostId of store.getWorkspaceSessionHostIds()) {
-    const tabId = store.getWorkspaceSession(hostId).activeTabIdByWorktree?.[worktreeId]
-    if (tabId) {
-      return tabId
+    const session = store.getWorkspaceSession(hostId)
+    const groupId = session.activeGroupIdByWorktree?.[worktreeId]
+    const group = (session.tabGroups?.[worktreeId] ?? []).find(
+      (candidate) => candidate.id === groupId
+    )
+    if (group) {
+      return group.activeTabId ?? null
     }
   }
   return null

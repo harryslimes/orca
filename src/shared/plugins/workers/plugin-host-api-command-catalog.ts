@@ -37,7 +37,7 @@ const commandsExecuteResult = lazyZodSchema(() => z.object({ result: jsonValue.n
 export const PLUGIN_COMMAND_CATALOG_API = {
   'commands.list': spec({
     summary:
-      "Lists Orca's built-in palette actions and every enabled plugin's worker commands, by palette title; `callable` marks a plugin command another plugin may run with `commands.execute` `args`.",
+      "Lists Orca's built-in palette actions and every enabled plugin's worker commands, by palette title; `callable` marks a plugin command another plugin may run with `commands.execute`.",
     since: 11,
     scope: 'desktop',
     capability: null,
@@ -48,7 +48,7 @@ export const PLUGIN_COMMAND_CATALOG_API = {
   }),
   'commands.execute': spec({
     summary:
-      "Runs a palette command: one of Orca's built-in actions (never a plugin's replacement of it), or another plugin's command as `plugin:<pluginKey>/<commandId>`. `args` and the returned result are allowed only for a plugin command its manifest marks `callableByPlugins`; a plugin can't run its own command this way.",
+      "Runs a palette command: one of Orca's built-in actions (never a plugin's replacement of it), or another plugin's command as `plugin:<pluginKey>/<commandId>`. Another plugin's command runs only if its manifest marks it `callableByPlugins`; its handler gets `context.caller`.",
     since: 11,
     scope: 'desktop',
     capability: 'workspace:write',

@@ -14914,6 +14914,7 @@
             "terminalRead": "Read the output of your terminals, including SSH",
             "workspaceWrite": "Open your workspaces and files, and run built-in commands",
             "agentLaunch": "Start agents in your workspaces, including SSH",
+            "agentRespond": "Answer your agents' approvals and questions, which can approve their commands and file edits",
             "appearanceWrite": "Publish and select desktop application, editor and terminal colors",
             "workspaceCreate": "Create workspaces (new Git branches and worktrees) in your projects, local and SSH; a project's setup script runs as its settings say",
             "automationRead": "Read your automations: their names, prompts, agents, projects, workspaces and schedules",

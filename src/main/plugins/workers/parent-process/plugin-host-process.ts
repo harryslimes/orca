@@ -236,11 +236,11 @@ export async function startPluginWorker(
 
   return {
     commands,
-    invokeCommand(commandId, args) {
+    invokeCommand(commandId, args, caller) {
       return sendPluginWorkerRequest(
         requests,
         WORKER_METHODS.invokeCommand,
-        { commandId, args },
+        { commandId, args, ...(caller ? { caller } : {}) },
         invokeTimeoutMs,
         commandId
       )

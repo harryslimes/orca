@@ -152,7 +152,10 @@ export function createPluginWorkerRuntime(
       }
       try {
         const value = await withCancelSignal(request.id, (signal) =>
-          handler(parsed.data.args, { signal })
+          handler(parsed.data.args, {
+            signal,
+            ...(parsed.data.caller ? { caller: parsed.data.caller } : {})
+          })
         )
         send(pluginResult(request.id, value))
       } catch (error) {

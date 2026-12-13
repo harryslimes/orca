@@ -80,13 +80,12 @@ async function runPluginCommand(
     throw invalid('call your own handler directly')
   }
   if (!entry.callableByPlugins) {
-    if (args !== undefined) {
-      throw invalid('this command does not take arguments from other plugins')
-    }
-    await sink.invoke(entry.pluginKey, entry.commandId, undefined)
-    return null
+    throw new PluginHostCallError(
+      'not_permitted',
+      'this command is not marked callableByPlugins, so other plugins cannot run it'
+    )
   }
-  const value = await sink.invoke(entry.pluginKey, entry.commandId, args)
+  const value = await sink.invoke(entry.pluginKey, entry.commandId, args, ctx.pluginId)
   if (value === undefined) {
     return null
   }

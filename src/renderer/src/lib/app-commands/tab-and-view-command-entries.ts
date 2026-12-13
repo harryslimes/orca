@@ -28,8 +28,7 @@ const TAB_COMMANDS = [
   ['tab.previousTerminal', { type: 'switch', direction: -1, scope: 'terminal' }],
   ['tab.previousRecent', { type: 'previous-recent' }],
   ['tab.moveLeft', { type: 'move', direction: -1 }],
-  ['tab.moveRight', { type: 'move', direction: 1 }],
-  ['tab.close', { type: 'close' }]
+  ['tab.moveRight', { type: 'move', direction: 1 }]
 ] as const satisfies readonly [
   KeybindingActionId,
   Parameters<typeof dispatchWorkspaceTabCommand>[0]

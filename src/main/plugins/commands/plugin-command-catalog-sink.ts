@@ -9,7 +9,13 @@ export type PluginCommandCatalogEntry = {
 
 export type PluginCommandCatalogSink = {
   list(): PluginCommandCatalogEntry[]
-  invoke(pluginKey: string, commandId: string, args: unknown): Promise<unknown>
+  /** `callerPluginKey` is the plugin running it, passed to the command's handler. */
+  invoke(
+    pluginKey: string,
+    commandId: string,
+    args: unknown,
+    callerPluginKey: string
+  ): Promise<unknown>
 }
 
 let sink: PluginCommandCatalogSink | null = null
@@ -24,7 +30,15 @@ export function getPluginCommandCatalogSink(): PluginCommandCatalogSink | null {
 
 export function connectPluginCommandCatalog(
   registry: { list(): readonly PluginCommandRegistration[] },
-  invoke: PluginCommandCatalogSink['invoke']
+  service: {
+    invokeCommand(
+      key: string,
+      commandId: string,
+      args?: unknown,
+      startBy?: number,
+      callerPluginKey?: string
+    ): Promise<unknown>
+  }
 ): void {
   setPluginCommandCatalogSink({
     list: () =>
@@ -37,7 +51,8 @@ export function connectPluginCommandCatalog(
           title: command.title,
           callableByPlugins: command.callableByPlugins
         })),
-    invoke
+    invoke: (pluginKey, commandId, args, callerPluginKey) =>
+      service.invokeCommand(pluginKey, commandId, args, undefined, callerPluginKey)
   })
 }
 

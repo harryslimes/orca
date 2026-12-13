@@ -33,8 +33,9 @@ declare module 'orca/worker' {
     PluginHooks
   } from 'orca/host'
 
-  /** `signal` aborts when Orca stops waiting for the command. */
-  export type CommandContext = { signal: AbortSignal }
+  /** `signal` aborts when Orca stops waiting for the command. `caller` names the plugin that ran
+   *  it through `commands.execute` (since host API 1.11); it is absent for the palette, keys and CLI. */
+  export type CommandContext = { signal: AbortSignal; caller?: { pluginKey: string } }
   /** The open panel or editor that asked; `id` stays the same while it stays open. */
   export type PanelCaller = { id: string; surface: 'panel' | 'editor'; contributionId: string }
   /** `signal` aborts when the request times out or its panel closes. */

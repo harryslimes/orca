@@ -156,9 +156,6 @@ export const uiClipboardAndWindowControlsApi = {
     ipcRenderer.invoke('clipboard:writeSelectionText', text),
   writeClipboardImage: (dataUrl: string): Promise<void> =>
     ipcRenderer.invoke('clipboard:writeImage', dataUrl),
-  requestForceReload: (): void => {
-    ipcRenderer.send('ui:forceReload')
-  },
   performNativePaste: (options?: { mode?: 'paste' | 'paste-and-match-style' }): void => {
     ipcRenderer.send('ui:performNativePaste', {
       mode: options?.mode === 'paste-and-match-style' ? 'paste-and-match-style' : 'paste'

@@ -19,12 +19,7 @@ const agentLaunchAnswer = lazyZodSchema(() =>
     prompt: z.object({ outcome: z.string() }).optional()
   })
 )
-const agentLaunchReply = lazyZodSchema(() =>
-  z.object({
-    kind: z.enum(['chat', 'terminal']),
-    terminalId: z.string().min(1).nullable()
-  })
-)
+const agentLaunchReply = lazyZodSchema(() => z.object({ kind: z.literal('chat') }))
 
 function failureDetail(error: unknown): string {
   if (error instanceof PluginHostCallError) {
@@ -35,20 +30,27 @@ function failureDetail(error: unknown): string {
 
 export const PLUGIN_AGENT_LAUNCH_HANDLERS = {
   'agent.launch': bind(api['agent.launch'], async (params, ctx) => {
-    const surface = params.kind ?? 'chat'
+    const surface = params.kind ?? 'terminal'
     const prompt = params.prompt?.trim() ? params.prompt : undefined
     const runtimeWorkspace = parsePluginRuntimeWorkspaceId(params.workspaceId)
     if (runtimeWorkspace) {
-      // A paired server's workspace is opened in Orca's window, which starts the agent there.
+      // A terminal there would have an id no terminal method can reach, so only chats start there.
+      if (surface !== 'chat') {
+        throw new PluginHostCallError(
+          'invalid_params',
+          "a paired Orca server's workspace starts only chats: pass kind: 'chat'"
+        )
+      }
       ctx.scope.assertActive()
-      const answer = await renderer(ctx.services).extension('agent.launch', {
-        workspaceId: runtimeWorkspace.worktreeId,
-        executionHostId: runtimeWorkspace.hostId,
-        agent: params.agent,
-        kind: surface,
-        ...(prompt ? { prompt } : {})
-      })
-      return agentLaunchReply.parse(answer)
+      agentLaunchReply.parse(
+        await renderer(ctx.services).extension('agent.launch', {
+          workspaceId: runtimeWorkspace.worktreeId,
+          executionHostId: runtimeWorkspace.hostId,
+          agent: params.agent,
+          ...(prompt ? { prompt } : {})
+        })
+      )
+      return { kind: 'chat' as const, terminalId: null }
     }
     const published = Promise.withResolvers<unknown>()
     const launch = effect(
@@ -85,7 +87,8 @@ export const PLUGIN_AGENT_LAUNCH_HANDLERS = {
         (error: unknown) => logUndelivered(`: ${failureDetail(error)}`)
       )
     }
-    const kind: 'chat' | 'terminal' = outcome.kind === 'terminal' ? 'terminal' : 'chat'
-    return { kind, terminalId }
+    return terminalId === null
+      ? { kind: 'chat' as const, terminalId: null }
+      : { kind: 'terminal' as const, terminalId }
   })
 } satisfies Record<string, BoundPluginHostMethod>

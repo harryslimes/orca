@@ -39,7 +39,7 @@ Methods whose capability is `none` need no capability but still need the plugin 
 | [`workspace.rename`](#workspacerename) | `workspace:write` | worker | yes | 1.5 | Renames a workspace in Orca's sidebar, as renaming it by hand does; the name stays until it is renamed again. |
 | [`terminal.create`](#terminalcreate) | `terminal:send` | worker | yes | 1.3 | Opens a terminal in a workspace, optionally running a command, in the background. |
 | [`terminal.read`](#terminalread) | `terminal:read` | worker | no | 1.3 | Reads a terminal's newest output as plain text, at most 2000 lines. |
-| [`agent.launch`](#agentlaunch) | `agent:launch` | worker | yes | 1.3 | Starts an agent's CLI in a new terminal of a workspace, in the background, and returns as soon as it starts; a `prompt` is sent once the agent is ready. |
+| [`agent.launch`](#agentlaunch) | `agent:launch` | worker | yes | 1.3 (`kind`: 1.11) (`kind` extended: 1.11) | Starts an agent in a workspace, in the background, and returns once it starts: its CLI in a new terminal, or with `kind: 'chat'` an Orca chat (`terminalId` null); a `prompt` is sent once the agent is ready. A paired server's workspace takes only `kind: 'chat'`. |
 | [`editor.open`](#editoropen) | `workspace:write` | worker | yes | 1.3 | Opens a file of a workspace in an editor tab of Orca's window; desktop app only. `workspace.open` shows the workspace. |
 | [`commands.run`](#commandsrun) | `workspace:write` | worker | yes | 1.3 | Runs one of Orca's built-in actions in its window, never a plugin's replacement of it; desktop app only. |
 | [`project.setHidden`](#projectsethidden) | `workspace:write` | worker | yes | 1.9 | Hides a project from Orca's sidebar, or shows it again, as Hide Project in its menu does. View-only: its workspaces, terminals, agents and automations keep running, `workspace.list` still lists its workspaces, `project.list` marks it `hidden`, and Orca's Hidden projects list can show it again. It changes one host's copy of the project; on a paired Orca server it hides the project for everyone connected. |
@@ -59,17 +59,20 @@ Methods whose capability is `none` need no capability but still need the plugin 
 | [`tabs.activate`](#tabsactivate) | `workspace:write` | worker, panel, editor | yes | 1.11 | Selects a tab, switching to its workspace first if needed, as a click on it does; desktop app only. |
 | [`settings.pages`](#settingspages) | none | worker | no | 1.11 | Settings' pages as its sidebar shows them, with the plugin's own section for each plugin that has settings: id, title, group and search keywords. Pages hidden in this profile are left out. |
 | [`settings.open`](#settingsopen) | `workspace:write` | worker | yes | 1.11 | Opens Orca's Settings on a page `settings.pages` lists, or on its default page; the page must exist. Desktop app only. |
-| [`commands.list`](#commandslist) | none | worker | no | 1.11 | Lists Orca's built-in palette actions and every enabled plugin's worker commands, by palette title; `callable` marks a plugin command another plugin may run with `commands.execute` `args`. |
-| [`commands.execute`](#commandsexecute) | `workspace:write` | worker | yes | 1.11 | Runs a palette command: one of Orca's built-in actions (never a plugin's replacement of it), or another plugin's command as `plugin:<pluginKey>/<commandId>`. `args` and the returned result are allowed only for a plugin command its manifest marks `callableByPlugins`; a plugin can't run its own command this way. |
+| [`commands.list`](#commandslist) | none | worker | no | 1.11 | Lists Orca's built-in palette actions and every enabled plugin's worker commands, by palette title; `callable` marks a plugin command another plugin may run with `commands.execute`. |
+| [`commands.execute`](#commandsexecute) | `workspace:write` | worker | yes | 1.11 | Runs a palette command: one of Orca's built-in actions (never a plugin's replacement of it), or another plugin's command as `plugin:<pluginKey>/<commandId>`. Another plugin's command runs only if its manifest marks it `callableByPlugins`; its handler gets `context.caller`. |
 | [`plugin.openPanel`](#pluginopenpanel) | `workspace:write` | worker | yes | 1.11 | Shows one of an enabled plugin's panels in Orca's right sidebar, by its plugin key and panel id. Fails when no enabled plugin contributes that panel, or when Orca has no window. |
-| [`agent.pendingPrompt`](#agentpendingprompt) | `agent:read` | worker | no | 1.11 | The approval or question the agent in this Orca chat is waiting on, with the options it offers and whether it takes a typed answer; `pending` is null when nothing waits. Get `orcaSessionId` from `orca agent list`. Only the chat's own prompt is read: a prompt in a chat on a paired server is read only when this desktop shows that chat. |
-| [`agent.respond`](#agentrespond) | `agent:launch` | worker | yes | 1.11 | Answers the approval or question `agent.pendingPrompt` named, with one of its option ids or with `text` when it allows a typed answer, as the chat's own buttons would. Refused with `conflict` when the prompt is no longer waiting, for example when it was already answered. |
+| [`agent.pendingPrompt`](#agentpendingprompt) | `agent:respond` | worker | no | 1.11 | The approval or question the agent in this Orca chat is waiting on, with the options it offers and whether it takes a typed answer; `pending` is null when nothing waits. Get `orcaSessionId` from `orca agent list`. Only the chat's own prompt is read: a prompt in a chat on a paired server is read only when this desktop shows that chat. |
+| [`agent.respond`](#agentrespond) | `agent:respond` | worker | yes | 1.11 | Answers the approval or question `agent.pendingPrompt` named, with one of its option ids or with `text` when it allows a typed answer, as the chat's own buttons would. Refused with `conflict` when the prompt is no longer waiting, for example when it was already answered. |
 | [`ui.readState`](#uireadstate) | none | worker, panel | no | 1.11 | The top-level view, whether the left and right sidebars are open, the right sidebar tab, whether the floating workspace is maximized, and the Settings page shown. Read-only; a plugin uses it to skip an action that is already done, such as opening a panel that is open. |
 | [`app.info`](#appinfo) | none | worker, panel | no | 1.11 | The Orca app version, the version plugins are gated against, the host API major and minor this Orca implements, the platform, and whether this is the desktop app or a headless server. |
 | [`project.open`](#projectopen) | `workspace:write` | worker | yes | 1.11 | Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. |
 | [`navigation.back`](#navigationback) | `workspace:write` | worker, panel | yes | 1.11 | Goes back in the window's history as the titlebar Back arrow does, `steps` times (default 1), skipping entries whose workspace is gone; when Settings is shown, the first step closes it. Returns how many steps it took and the history after. Desktop app only. |
 | [`navigation.forward`](#navigationforward) | `workspace:write` | worker, panel | yes | 1.11 | Goes forward in the window's history as the titlebar Forward arrow does, `steps` times (default 1). Returns how many steps it took and the history after. Desktop app only. |
 | [`navigation.history`](#navigationhistory) | `workspace:read` | worker, panel | no | 1.11 | The window's back/forward history: every entry (a workspace, or a page such as Tasks or Automations) with its label, the current index, and whether going back or forward would move. Workspaces, tasks and the Tasks, Automations, Artifacts and Skills pages are entries, as clicks record them; tabs and Settings are not. |
+| [`project.setCollapsed`](#projectsetcollapsed) | `workspace:write` | worker | yes | 1.11 | Folds or unfolds one project's group in this window's Projects list, as its header chevron does. Only the view changes; no workspace or agent is touched. |
+| [`project.remove`](#projectremove) | `workspace:write` | worker | yes | 1.11 | Starts Orca's own Remove Project flow for a project, as its menu does. Orca asks the person to confirm first, so nothing is removed until they do. |
+| [`appSettings.set`](#appsettingsset) | `workspace:write` | worker | yes | 1.11 | Sets one of Orca's own app settings, applied as its Settings page applies it. Only the keys listed (`theme`: light, dark or system) can be set. |
 
 ### `workspace.readContext`
 
@@ -289,10 +292,10 @@ Reads a terminal's newest output as plain text, at most 2000 lines.
 
 ### `agent.launch`
 
-Starts an agent's CLI in a new terminal of a workspace, in the background, and returns as soon as it starts; a `prompt` is sent once the agent is ready.
+Starts an agent in a workspace, in the background, and returns once it starts: its CLI in a new terminal, or with `kind: 'chat'` an Orca chat (`terminalId` null); a `prompt` is sent once the agent is ready. A paired server's workspace takes only `kind: 'chat'`.
 
 ```ts
-(params: { workspaceId: string; agent: string; prompt?: string }) => { terminalId: string }
+(params: { workspaceId: string; agent: string; prompt?: string; kind?: "chat" | "terminal" }) => { kind: "terminal"; terminalId: string } | { kind: "chat"; terminalId: null }
 ```
 
 ### `editor.open`
@@ -308,7 +311,7 @@ Opens a file of a workspace in an editor tab of Orca's window; desktop app only.
 Runs one of Orca's built-in actions in its window, never a plugin's replacement of it; desktop app only.
 
 ```ts
-(params: { action: "worktree.history.back" | "worktree.history.forward" | "sidebar.left.toggle" | "sidebar.sleepingWorkspaces.toggle" | "floatingWorkspace.maximize" | "tab.rename" | "workspace.rename" | "workspace.openBoard" | "view.tasks" | "sidebar.right.toggle" | "sidebar.explorer.toggle" | "sidebar.search.toggle" | "sidebar.sourceControl.toggle" | "sidebar.checks.toggle" | "sidebar.ports.toggle" | "tab.nextAllTypes" | "tab.previousAllTypes" | "tab.nextSameType" | "tab.previousSameType" | "tab.previousRecent" | "tab.nextTerminal" | "tab.previousTerminal" | "tab.close" | "tab.reopenClosed" | "tab.moveLeft" | "tab.moveRight" | "app.settings" | "view.plugins" | "dashboard.toggle" | "worktree.palette" | "worktree.quickOpen" | "floatingTerminal.toggle" | "floatingWorkspace.minimize" | "sidebar.childWorkspaces.toggle" | "editor.toggleChangesView" | "pane.toggleMaximize" | "view.workspaces" | "view.activity" | "view.automations" | "view.artifacts" | "view.skills" | "view.mobile" | "view.space" | "zoom.in" | "zoom.out" | "zoom.reset" | "app.forceReload" | "view.automationsRuns" | "workspaceCleanup.review" | "sidebar.projects.collapseAll" | "sidebar.projects.expandAll" | "app.checkForUpdates" | "sidebar.panel.vault" | "sidebar.panel.workspaces" | "sidebar.panel.prChecks" | "sidebar.panel.botActivity" | "sidebar.panel.botAutomations" | "sidebar.panel.botConnectors" | "sidebar.panel.botChats" | "sidebar.panel.botPeople" }) => { ran: true }
+(params: { action: "worktree.history.back" | "worktree.history.forward" | "sidebar.left.toggle" | "sidebar.sleepingWorkspaces.toggle" | "floatingWorkspace.maximize" | "tab.rename" | "workspace.rename" | "workspace.openBoard" | "view.tasks" | "sidebar.right.toggle" | "sidebar.explorer.toggle" | "sidebar.search.toggle" | "sidebar.sourceControl.toggle" | "sidebar.checks.toggle" | "sidebar.ports.toggle" | "tab.nextAllTypes" | "tab.previousAllTypes" | "tab.nextSameType" | "tab.previousSameType" | "tab.previousRecent" | "tab.nextTerminal" | "tab.previousTerminal" | "tab.reopenClosed" | "tab.moveLeft" | "tab.moveRight" | "app.settings" | "view.plugins" | "dashboard.toggle" | "worktree.palette" | "worktree.quickOpen" | "floatingTerminal.toggle" | "floatingWorkspace.minimize" | "sidebar.childWorkspaces.toggle" | "editor.toggleChangesView" | "pane.toggleMaximize" | "view.workspaces" | "view.activity" | "view.automations" | "view.artifacts" | "view.skills" | "view.mobile" | "view.space" | "zoom.in" | "zoom.out" | "zoom.reset" | "view.automationsRuns" | "workspaceCleanup.review" | "sidebar.projects.collapseAll" | "sidebar.projects.expandAll" | "app.checkForUpdates" | "sidebar.panel.vault" | "sidebar.panel.workspaces" | "sidebar.panel.prChecks" | "sidebar.panel.botActivity" | "sidebar.panel.botAutomations" | "sidebar.panel.botConnectors" | "sidebar.panel.botChats" | "sidebar.panel.botPeople" | "sidebar.serverGroups.collapseAll" | "sidebar.serverGroups.expandAll" | "sidebar.chats.expand" | "sidebar.chats.collapse" | "sidebar.groupBy.none" | "sidebar.groupBy.workspace-status" | "sidebar.groupBy.pr-status" | "sidebar.groupBy.repo" | "sidebar.sortBy.name" | "sidebar.sortBy.smart" | "sidebar.sortBy.recent" | "sidebar.sortBy.repo" | "sidebar.sortBy.manual" }) => { ran: true }
 ```
 
 ### `project.setHidden`
@@ -449,7 +452,7 @@ Opens Orca's Settings on a page `settings.pages` lists, or on its default page; 
 
 ### `commands.list`
 
-Lists Orca's built-in palette actions and every enabled plugin's worker commands, by palette title; `callable` marks a plugin command another plugin may run with `commands.execute` `args`.
+Lists Orca's built-in palette actions and every enabled plugin's worker commands, by palette title; `callable` marks a plugin command another plugin may run with `commands.execute`.
 
 ```ts
 (params?: {}) => { commands: { id: string; title: string; source: "orca" | "plugin"; pluginKey: string | null; callable: boolean }[] }
@@ -457,7 +460,7 @@ Lists Orca's built-in palette actions and every enabled plugin's worker commands
 
 ### `commands.execute`
 
-Runs a palette command: one of Orca's built-in actions (never a plugin's replacement of it), or another plugin's command as `plugin:<pluginKey>/<commandId>`. `args` and the returned result are allowed only for a plugin command its manifest marks `callableByPlugins`; a plugin can't run its own command this way.
+Runs a palette command: one of Orca's built-in actions (never a plugin's replacement of it), or another plugin's command as `plugin:<pluginKey>/<commandId>`. Another plugin's command runs only if its manifest marks it `callableByPlugins`; its handler gets `context.caller`.
 
 ```ts
 (params: { command: string; args?: JSON }) => { result: JSON | null }
@@ -533,6 +536,30 @@ The window's back/forward history: every entry (a workspace, or a page such as T
 
 ```ts
 (params?: {}) => { entries: JSON[]; index: number; canGoBack: boolean; canGoForward: boolean }
+```
+
+### `project.setCollapsed`
+
+Folds or unfolds one project's group in this window's Projects list, as its header chevron does. Only the view changes; no workspace or agent is touched.
+
+```ts
+(params: { projectId: string; hostId?: string; collapsed: boolean }) => { hostId: string }
+```
+
+### `project.remove`
+
+Starts Orca's own Remove Project flow for a project, as its menu does. Orca asks the person to confirm first, so nothing is removed until they do.
+
+```ts
+(params: { projectId: string; hostId?: string }) => { hostId: string }
+```
+
+### `appSettings.set`
+
+Sets one of Orca's own app settings, applied as its Settings page applies it. Only the keys listed (`theme`: light, dark or system) can be set.
+
+```ts
+(params: { key: "theme"; value: "light" | "dark" | "system" }) => { key: "theme" }
 ```
 
 ## Events

@@ -16,7 +16,8 @@ const sink: PluginCommandCatalogSink = {
       commandId: 'b.plain',
       title: 'B: plain',
       callableByPlugins: false
-    }
+    },
+    { pluginKey: 'local.probe-b', commandId: 'b.open', title: 'B: open', callableByPlugins: true }
   ],
   invoke
 }
@@ -45,18 +46,29 @@ describe('commands.execute plugin targets', () => {
   })
   afterEach(() => setPluginCommandCatalogSink(null))
 
-  it('refuses args to a command that is not callableByPlugins and a plugin running its own command', async () => {
+  it('runs only callableByPlugins commands of other plugins, telling them the caller', async () => {
+    await expect(execute('plugin:local.probe-b/b.plain')).rejects.toMatchObject({
+      code: 'not_permitted'
+    })
     await expect(execute('plugin:local.probe-b/b.plain', { x: 1 })).rejects.toMatchObject({
-      code: 'invalid_params'
+      code: 'not_permitted'
     })
     await expect(execute('plugin:local.probe-a/a.own')).rejects.toMatchObject({
       code: 'invalid_params'
     })
+    await expect(
+      execute('plugin:local.probe-b/b.open', undefined, 'local.probe-b')
+    ).rejects.toMatchObject({ code: 'invalid_params' })
     expect(invoke).not.toHaveBeenCalled()
 
-    await expect(execute('plugin:local.probe-b/b.plain')).resolves.toEqual({
-      value: { result: null }
+    await expect(execute('plugin:local.probe-b/b.open', { x: 1 })).resolves.toEqual({
+      value: { result: { echoed: true } }
     })
-    expect(invoke).toHaveBeenCalledTimes(1)
+    expect(invoke).toHaveBeenCalledExactlyOnceWith(
+      'local.probe-b',
+      'b.open',
+      { x: 1 },
+      'local.probe-a'
+    )
   })
 })

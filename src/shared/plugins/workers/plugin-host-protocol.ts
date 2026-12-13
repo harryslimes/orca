@@ -56,7 +56,8 @@ export const pluginWorkerInitSchema = lazyZodSchema(() =>
 export const pluginWorkerInvokeParamsSchema = lazyZodSchema(() =>
   z.object({
     commandId: z.string().min(1),
-    args: z.unknown().optional()
+    args: z.unknown().optional(),
+    caller: z.object({ pluginKey: z.string().min(1) }).optional()
   })
 )
 

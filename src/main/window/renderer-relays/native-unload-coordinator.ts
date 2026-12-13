@@ -158,17 +158,9 @@ export function installNativeUnloadCoordinator(
   contents.on('devtools-reload-page', () => {
     void reloadWithRendererCheckpoint(contents).catch(() => {})
   })
-  // Renderer-run commands (commands.run) reload through the same checkpoint as View > Force Reload.
-  const onForceReload = (event: Electron.IpcMainEvent): void => {
-    if (event.sender === contents) {
-      void reloadWithRendererCheckpoint(contents, true, beforeReload).catch(() => {})
-    }
-  }
-  ipcMain.on('ui:forceReload', onForceReload)
   window.on('closed', () => {
     settlePending?.('superseded')
     coordinators.delete(contents)
-    ipcMain.removeListener('ui:forceReload', onForceReload)
   })
 }
 

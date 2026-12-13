@@ -10,7 +10,7 @@ function requestProjectsCollapsed(collapsed: boolean): void {
   window.dispatchEvent(new CustomEvent(PROJECTS_COLLAPSE_REQUEST_EVENT, { detail: { collapsed } }))
 }
 
-/** Automations' Runs tab, the cleanup review, project collapse, zoom, reload and updates, each through its existing handler. */
+/** Automations' Runs tab, the cleanup review, project collapse, zoom and updates, each through its existing handler. */
 export function createWorkspaceAndAppCommandEntries(
   claim: Claim
 ): [KeybindingActionId, () => boolean][] {
@@ -38,7 +38,6 @@ export function createWorkspaceAndAppCommandEntries(
     ['zoom.in', () => claim('zoom.in', () => applyTerminalZoomDirection('in'))],
     ['zoom.out', () => claim('zoom.out', () => applyTerminalZoomDirection('out'))],
     ['zoom.reset', () => claim('zoom.reset', () => applyTerminalZoomDirection('reset'))],
-    ['app.forceReload', () => claim('app.forceReload', () => window.api.ui.requestForceReload())],
     [
       'app.checkForUpdates',
       () =>

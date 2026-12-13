@@ -25,7 +25,9 @@ export async function invokePluginWorkerCommand(
   commandId: string,
   args?: unknown,
   /** Epoch ms past which the caller stopped waiting, so a slow start must not run it late. */
-  startBy?: number
+  startBy?: number,
+  /** The plugin that ran it through `commands.execute`, told to the command's handler. */
+  callerPluginKey?: string
 ): Promise<unknown> {
   if (!plugin) {
     throw new Error(`plugin ${pluginKey} is not enabled`)
@@ -38,12 +40,13 @@ export async function invokePluginWorkerCommand(
   if (startBy !== undefined && Date.now() > startBy) {
     throw new Error(`plugin ${pluginKey} started too late to run ${commandId}`)
   }
+  const caller = callerPluginKey === undefined ? undefined : { pluginKey: callerPluginKey }
   if (startBy !== undefined && command.replaces !== undefined) {
     // Why: past startBy the renderer runs Orca's own action, so a handler that finishes later
     // must not run it again through commands.run.
     return runPluginReplacementWithinDeadline(pluginKey, command.replaces, startBy, () =>
-      handle.invokeCommand(commandId, args)
+      handle.invokeCommand(commandId, args, caller)
     )
   }
-  return handle.invokeCommand(commandId, args)
+  return handle.invokeCommand(commandId, args, caller)
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { useAppStore } from '@/store'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
+import { ownWorkspaceValues } from '@/lib/workspace/ownership/own-workspace-entries'
 import { runtimeRpcTargetForAuthorityKey } from '@/runtime/rpc/targets/runtime-client-target'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { supportsStructuredAgentSessionQuestionAnswers } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-support'
@@ -33,19 +34,32 @@ const respondParams = z.object({
   text: z.string().min(1).optional()
 })
 
-/** The chat a live agent row names by its Orca session id; this desktop's own when none does. */
+function targetForWorktree(worktreeId: string): RuntimeClientTarget {
+  return (
+    runtimeRpcTargetForAuthorityKey(
+      getExecutionHostIdForWorktree(useAppStore.getState(), worktreeId)
+    ) ?? { kind: 'local' }
+  )
+}
+
+/** The host of the chat a live agent row or an open chat tab names; refused when this desktop knows neither, since guessing a host would ask the wrong one. */
 function chatTarget(orcaSessionId: string): RuntimeClientTarget {
   const state = useAppStore.getState()
   for (const row of state.agentStatusByPaneKey.values()) {
     if (row?.orcaSessionId === orcaSessionId && row.worktreeId) {
-      return (
-        runtimeRpcTargetForAuthorityKey(getExecutionHostIdForWorktree(state, row.worktreeId)) ?? {
-          kind: 'local'
-        }
-      )
+      return targetForWorktree(row.worktreeId)
     }
   }
-  return { kind: 'local' }
+  const tab = ownWorkspaceValues(state.unifiedTabsByWorktree)
+    .flat()
+    .find((entry) => entry.contentType === 'agent-session' && entry.entityId === orcaSessionId)
+  if (tab) {
+    return targetForWorktree(tab.worktreeId)
+  }
+  throw new PluginViewExtensionError(
+    'not_found',
+    'no running agent or open tab on this desktop shows this chat; open it in Orca first'
+  )
 }
 
 /** Reads the chat without showing it: the same owner the chat uses, held only for this call. */

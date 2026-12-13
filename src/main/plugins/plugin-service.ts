@@ -78,7 +78,7 @@ export class PluginService {
   constructor(options: PluginServiceOptions) {
     this.options = options
     this.contentPacks = createPluginContentPacks(this.contentVerifier, options)
-    connectPluginCommandCatalog(this.contentPacks.commands, this.invokeCommand.bind(this))
+    connectPluginCommandCatalog(this.contentPacks.commands, this)
     this.reconciled = new PluginReconciledRevisions(this.contentPacks, options)
     this.audit = new PluginAuditLog(getPluginsDataDir(options.userDataPath))
     const resolveApproved = (pluginKey: string, allowRefreshPause = false) =>
@@ -279,9 +279,9 @@ export class PluginService {
     return this.hostCall(...args)
   }
 
-  invokeCommand(pluginKey: string, commandId: string, args?: unknown, startBy?: number) {
-    const [plugin, workers] = [this.findApprovedPlugin(pluginKey), this.workerController]
-    return invokePluginWorkerCommand(pluginKey, plugin, workers, commandId, args, startBy)
+  invokeCommand(key: string, commandId: string, args?: unknown, startBy?: number, by?: string) {
+    const [plugin, workers] = [this.findApprovedPlugin(key), this.workerController]
+    return invokePluginWorkerCommand(key, plugin, workers, commandId, args, startBy, by)
   }
 
   wantsEvent(event: PluginEventName): boolean {

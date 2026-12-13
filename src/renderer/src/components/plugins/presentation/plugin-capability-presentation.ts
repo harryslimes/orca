@@ -50,6 +50,11 @@ export function pluginCapabilityDescription(
         'auto.components.settings.PluginConsentDialog.capability.agentLaunch',
         'Start agents in your workspaces, including SSH'
       )
+    case 'agent:respond':
+      return t(
+        'auto.components.settings.PluginConsentDialog.capability.agentRespond',
+        PLUGIN_CAPABILITY_DESCRIPTIONS['agent:respond']
+      )
     case 'notifications:show':
       return t(
         'auto.components.settings.PluginConsentDialog.capability.notificationsShow',

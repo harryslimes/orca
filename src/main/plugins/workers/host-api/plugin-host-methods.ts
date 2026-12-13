@@ -196,6 +196,12 @@ function summarizeParams(method: string, params: unknown): string {
         .join(',')}`
     case 'automation.delete':
       return `automation=${String(record.automationId)}`
+    case 'agent.respond':
+      return `session=${String(record.orcaSessionId)} prompt=${String(record.promptId).slice(0, 256)} ${
+        typeof record.optionId === 'string'
+          ? `option=${JSON.stringify(record.optionId.slice(0, 256))}`
+          : `textChars=${textLength(record.text)}`
+      }`
     case 'notifications.show': {
       const title = typeof record.title === 'string' ? record.title : ''
       return `titleChars=${title.length}`

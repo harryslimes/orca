@@ -752,6 +752,7 @@
         },
         "PluginConsentDialog": {
           "capability": {
+            "agentRespond": "Answer your agents' approvals and questions, which can approve their commands and file edits",
             "appearanceWrite": "Publish and select desktop application, editor and terminal colors",
             "automationRead": "Read your automations: their names, prompts, agents, projects, workspaces and schedules",
             "automationWrite": "Create automations that start agents in your projects on a schedule, even when the plugin is not running, and change or delete them (Orca asks you first for ones the plugin did not create, and before it changes what one with extra agent settings runs)",

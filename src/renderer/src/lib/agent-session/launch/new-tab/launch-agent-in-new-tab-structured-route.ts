@@ -27,6 +27,8 @@ export function launchStructuredAgentFromNewTab(args: {
   worktreeId: string
   groupId?: string
   focusIntent?: NativeChatComposerFocusIntent
+  /** False starts the chat in the background, leaving the selected tab and workspace. */
+  activate?: false
   beforeSurfaceOpen?: LaunchAgentInNewTabArgs['beforeSurfaceOpen']
   onHostDeclined?: () => StructuredLaunchTerminal
   openTerminal: (terminalPlan: AgentSessionLaunchPlan, activate?: false) => AgentTabLaunchOutcome
@@ -39,6 +41,7 @@ export function launchStructuredAgentFromNewTab(args: {
     plan,
     hooks: {},
     ...(args.focusIntent ? { focusIntent: args.focusIntent } : {}),
+    ...(args.activate === false ? { activate: false } : {}),
     target: { worktreeId: args.worktreeId },
     ...(args.groupId ? { targetGroupId: args.groupId } : {}),
     ...(args.onHostDeclined ? { declinedOpensCallerSurface: true as const } : {}),

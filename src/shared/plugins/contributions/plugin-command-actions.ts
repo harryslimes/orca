@@ -64,7 +64,14 @@ const PLUGIN_HOST_API_1_11_RUNNABLE_ACTION_IDS = [
   'floatingWorkspace.minimize',
   'sidebar.childWorkspaces.toggle',
   'editor.toggleChangesView',
-  'pane.toggleMaximize'
+  'pane.toggleMaximize',
+  'view.workspaces',
+  'view.activity',
+  'view.automations',
+  'view.artifacts',
+  'view.skills',
+  'view.mobile',
+  'view.space'
 ] as const satisfies readonly KeybindingActionId[]
 
 export const PLUGIN_RUNNABLE_ACTION_IDS = [
@@ -96,7 +103,14 @@ export const PLUGIN_RUNNABLE_ACTION_SINCE: Record<PluginRunnableActionId, string
   'floatingWorkspace.minimize': PLUGIN_HOST_API_1_11_SINCE,
   'sidebar.childWorkspaces.toggle': PLUGIN_HOST_API_1_11_SINCE,
   'editor.toggleChangesView': PLUGIN_HOST_API_1_11_SINCE,
-  'pane.toggleMaximize': PLUGIN_HOST_API_1_11_SINCE
+  'pane.toggleMaximize': PLUGIN_HOST_API_1_11_SINCE,
+  'view.workspaces': PLUGIN_HOST_API_1_11_SINCE,
+  'view.activity': PLUGIN_HOST_API_1_11_SINCE,
+  'view.automations': PLUGIN_HOST_API_1_11_SINCE,
+  'view.artifacts': PLUGIN_HOST_API_1_11_SINCE,
+  'view.skills': PLUGIN_HOST_API_1_11_SINCE,
+  'view.mobile': PLUGIN_HOST_API_1_11_SINCE,
+  'view.space': PLUGIN_HOST_API_1_11_SINCE
 }
 
 const PLUGIN_COMMAND_ALIAS_ACTION_ID_SET = new Set<string>(PLUGIN_COMMAND_ALIAS_ACTION_IDS)

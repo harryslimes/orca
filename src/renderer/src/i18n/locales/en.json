@@ -29297,7 +29297,14 @@
       "editorNavigateBack": "Navigate back",
       "editorNavigateForward": "Navigate forward",
       "editorGoToSymbolInWorkspace": "Go to symbol in workspace",
-      "paneToggleMaximize": "Maximize / restore active pane"
+      "paneToggleMaximize": "Maximize / restore active pane",
+      "viewWorkspaces": "Open workspaces",
+      "viewActivity": "Open activity",
+      "viewAutomations": "Open automations",
+      "viewArtifacts": "Open artifacts",
+      "viewSkills": "Open skills",
+      "viewMobile": "Open mobile",
+      "viewSpace": "Open space"
     },
     "group": {
       "global": "Global",

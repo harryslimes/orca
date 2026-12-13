@@ -12,6 +12,7 @@ import { useAppStore } from '../../store/index'
 import type { AppShortcutState } from './app-command-handlers'
 import { isFloatingWorkspacePanelFocused } from '@/components/floating-terminal/workspace/floating-workspace-terminal-actions'
 import { togglePaneMaximize } from '../workspace/layout/pane-maximize'
+import { createRailViewCommandEntries } from './rail-view-command-entries'
 
 type Claim = (actionId: KeybindingActionId, run: () => void) => boolean
 
@@ -118,6 +119,7 @@ export function createTabAndViewCommandEntries(
           )
         )
       }
-    ]
+    ],
+    ...createRailViewCommandEntries(claim)
   ]
 }

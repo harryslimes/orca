@@ -25,6 +25,7 @@ import { isPluginEnabled } from '../presentation/plugin-status-presentation'
 import { applyPluginThemesNow } from '../state/plugin-theme-apply'
 import { PluginsSectionFrame } from './PluginsSectionFrame'
 import { openShortcutsSettingsFromPlugins } from '../../settings/navigation/open-plugins-settings'
+import { usePluginPageRequest } from '../state/use-plugin-page-request'
 
 type PluginsSettingsSectionProps = {
   mounted: boolean
@@ -69,6 +70,7 @@ export function PluginsSettingsSection({
       openPage(review.reviewKey, { replace: review.replacePage })
     }
   }, [review.reviewKey, review.replacePage, openPage])
+  usePluginPageRequest({ loading, plugins, openPage })
 
   const applyPluginList = (nextPlugins: PluginHostListEntry[]): void => {
     const installedPluginKeys = new Set(nextPlugins.map((plugin) => plugin.pluginKey))

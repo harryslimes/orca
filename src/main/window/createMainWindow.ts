@@ -60,6 +60,10 @@ import { recordAgentSessionRuntimeEnd } from '../runtime/agent-session/records/a
 import { installNativeUnloadCoordinator } from './renderer-relays/native-unload-coordinator'
 import { WEB_CONTENTS_MAX_LISTENERS_PER_EVENT } from './web-contents-listener-budget'
 import { setUnreadDockBadgeCount } from '../dock/unread-badge'
+import {
+  devBadgeWindowArguments,
+  installDevBadgeWindowTitle
+} from './presentation/dev-badge-window'
 
 export function loadMainWindow(mainWindow: BrowserWindow, observer?: MainWindowLoadObserver): void {
   installRendererHangStackPolicy(
@@ -183,11 +187,13 @@ export function createMainWindow(
         ...(hasNativeTitleBarOverlay ? ['--orca-title-bar-overlay'] : []),
         ...(windowMaterial === 'off' ? [] : [formatWindowMaterialArgument(windowMaterial)]),
         ...(pumpHiddenFrames ? [formatHiddenWindowFramePumpArgument()] : []),
-        ...sharedPreloadWindowArguments()
+        ...sharedPreloadWindowArguments(),
+        ...devBadgeWindowArguments()
       ]
     }
   })
   rememberWindowMaterial(mainWindow, windowMaterial)
+  installDevBadgeWindowTitle(mainWindow)
   if (hasNativeTitleBarOverlay) {
     installTitleBarOverlaySync(mainWindow)
   }

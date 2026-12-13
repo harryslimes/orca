@@ -70,6 +70,8 @@ export type UiWindowApi = {
   setZoomLevel: (level: number) => void
   /** True when the window was created with Electron's native Window Controls Overlay. */
   hasNativeTitleBarOverlay?: boolean
+  /** Text from ORCA_DEV_BADGE; set only in a dev-labelled app. */
+  devBadge?: string
   syncWindowChrome: (zoomFactor: number, colors?: TitleBarOverlayColors) => void
   setMarkdownEditorFocused: (focused: boolean) => void
   setRichMarkdownContextMenuTarget: (target: RichMarkdownContextMenuTableTarget | null) => void

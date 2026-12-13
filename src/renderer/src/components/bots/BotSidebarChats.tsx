@@ -38,6 +38,7 @@ import {
   useListHold
 } from './use-bot-sidebar-older-chats'
 import { appStoreActions } from '@/store/actions'
+import { useBotSidebarChatsFoldRequest } from './use-bot-sidebar-chats-fold-request'
 
 /** Not a chat id: chat ids are session ids. */
 const OLDER_TOGGLE_KEY = '\u0000older-toggle'
@@ -79,6 +80,8 @@ export function BotSidebarChats({
   // Only this bot's chats' folds, so a fold anywhere else re-renders nothing here.
   // Only the chats it lists, keyed once per chat list, not on every store write the selector runs for.
   const listed = useMemo(() => botSidebarListedChats(chats), [chats])
+  const listedChatIds = useMemo(() => listed.map((chat) => chat.chatId), [listed])
+  useBotSidebarChatsFoldRequest(bot, listedChatIds)
   const foldKeys = useMemo(
     () => listed.map((chat) => botChatFoldKey(bot.hostId, bot.id, chat.chatId)),
     [listed, bot.hostId, bot.id]

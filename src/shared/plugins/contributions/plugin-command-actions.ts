@@ -88,7 +88,20 @@ const PLUGIN_HOST_API_1_11_RUNNABLE_ACTION_IDS = [
   'sidebar.panel.botAutomations',
   'sidebar.panel.botConnectors',
   'sidebar.panel.botChats',
-  'sidebar.panel.botPeople'
+  'sidebar.panel.botPeople',
+  'sidebar.serverGroups.collapseAll',
+  'sidebar.serverGroups.expandAll',
+  'sidebar.chats.expand',
+  'sidebar.chats.collapse',
+  'sidebar.groupBy.none',
+  'sidebar.groupBy.workspace-status',
+  'sidebar.groupBy.pr-status',
+  'sidebar.groupBy.repo',
+  'sidebar.sortBy.name',
+  'sidebar.sortBy.smart',
+  'sidebar.sortBy.recent',
+  'sidebar.sortBy.repo',
+  'sidebar.sortBy.manual'
 ] as const satisfies readonly KeybindingActionId[]
 
 export const PLUGIN_RUNNABLE_ACTION_IDS = [
@@ -144,7 +157,20 @@ export const PLUGIN_RUNNABLE_ACTION_SINCE: Record<PluginRunnableActionId, string
   'sidebar.panel.botAutomations': PLUGIN_HOST_API_1_11_SINCE,
   'sidebar.panel.botConnectors': PLUGIN_HOST_API_1_11_SINCE,
   'sidebar.panel.botChats': PLUGIN_HOST_API_1_11_SINCE,
-  'sidebar.panel.botPeople': PLUGIN_HOST_API_1_11_SINCE
+  'sidebar.panel.botPeople': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.serverGroups.collapseAll': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.serverGroups.expandAll': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.chats.expand': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.chats.collapse': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.groupBy.none': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.groupBy.workspace-status': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.groupBy.pr-status': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.groupBy.repo': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.sortBy.name': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.sortBy.smart': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.sortBy.recent': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.sortBy.repo': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.sortBy.manual': PLUGIN_HOST_API_1_11_SINCE
 }
 
 const PLUGIN_COMMAND_ALIAS_ACTION_ID_SET = new Set<string>(PLUGIN_COMMAND_ALIAS_ACTION_IDS)

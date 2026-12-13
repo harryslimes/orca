@@ -15,6 +15,7 @@ import { togglePaneMaximize } from '../workspace/layout/pane-maximize'
 import { createRailViewCommandEntries } from './rail-view-command-entries'
 import { createSidebarPanelCommandEntries } from './sidebar-panel-command-entries'
 import { createWorkspaceAndAppCommandEntries } from './workspace-and-app-command-entries'
+import { createSidebarOptionCommandEntries } from './sidebar-option-command-entries'
 
 type Claim = (actionId: KeybindingActionId, run: () => void) => boolean
 
@@ -126,6 +127,7 @@ export function createTabAndViewCommandEntries(
     ],
     ...createRailViewCommandEntries(claim),
     ...createSidebarPanelCommandEntries(state, claim),
-    ...createWorkspaceAndAppCommandEntries(claim)
+    ...createWorkspaceAndAppCommandEntries(claim),
+    ...createSidebarOptionCommandEntries(claim)
   ]
 }

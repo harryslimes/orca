@@ -136,7 +136,6 @@ describe('paired-server workspace ids', () => {
       ['workspace.rename', { workspaceId: ON_A, name: 'renamed' }],
       ['terminal.create', { workspaceId: ON_A }],
       ['terminal.list', { workspaceId: ON_A }],
-      ['agent.launch', { workspaceId: ON_A, agent: 'claude' }],
       ['agents.list', { workspaceId: ON_A }],
       ['editor.open', { workspaceId: ON_A, path: 'README.md' }],
       // A non-canonical spelling of the same host is refused too, never read as a local id.

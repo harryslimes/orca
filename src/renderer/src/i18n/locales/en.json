@@ -29318,7 +29318,30 @@
       "workspaceCleanupReview": "Review workspaces for cleanup",
       "sidebarProjectsCollapseAll": "Collapse all projects",
       "sidebarProjectsExpandAll": "Expand all projects",
-      "appCheckForUpdates": "Check for updates"
+      "appCheckForUpdates": "Check for updates",
+      "sidebar": {
+        "serverGroups": {
+          "collapseAll": "Collapse all server groups",
+          "expandAll": "Expand all server groups"
+        },
+        "chats": {
+          "expand": "Expand chats in sidebar",
+          "collapse": "Collapse chats in sidebar"
+        },
+        "groupBy": {
+          "none": "Group workspaces by None",
+          "workspace-status": "Group workspaces by Status",
+          "pr-status": "Group workspaces by PR",
+          "repo": "Group workspaces by Project"
+        },
+        "sortBy": {
+          "name": "Sort workspaces by Name",
+          "smart": "Sort workspaces by Agent Activity",
+          "recent": "Sort workspaces by Recent",
+          "repo": "Sort workspaces by Project",
+          "manual": "Sort workspaces by Manual"
+        }
+      }
     },
     "group": {
       "global": "Global",

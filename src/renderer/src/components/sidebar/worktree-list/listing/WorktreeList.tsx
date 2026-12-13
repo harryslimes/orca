@@ -47,6 +47,7 @@ import { shouldFiltersHideAllRows } from './sidebar-empty-state-gate'
 import { useWorkspaceBoardStatuses } from '../../workspace-status/presentation/use-workspace-board-statuses'
 import { ProjectsCollapseAllButton } from '../controls/ProjectsCollapseAllButton'
 import { useProjectsCollapseShortcut } from '../controls/use-projects-collapse-shortcut'
+import { useServerGroupsCollapseRequest } from './use-server-groups-collapse-request'
 import { useProjectsCollapseAllAnnouncement } from '../controls/use-projects-collapse-all-announcement'
 import {
   areAllProjectsCollapsed,
@@ -277,6 +278,7 @@ const WorktreeList = React.memo(function WorktreeList({
     handleToggleAllProjects,
     allProjectsCollapsed
   )
+  useServerGroupsCollapseRequest(rowModel.sectionRows)
   const announceProjectCollapse = useProjectsCollapseAllAnnouncement(
     Boolean(projectsCollapseTarget) &&
       groupBy === 'repo' &&

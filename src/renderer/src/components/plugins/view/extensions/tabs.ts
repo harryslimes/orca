@@ -3,6 +3,8 @@ import { toVisibleTabType } from '../../../../../../shared/workspace-layout/tab-
 import type { Tab, TabGroup } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import { pluginWorkspaceId } from '../../../../../../shared/plugins/workers/plugin-host-api-workspace-methods'
+import { parsePluginRuntimeWorkspaceId } from '../../../../../../shared/plugins/workers/plugin-runtime-workspace-id'
+import { findIndexedWorktreeOwnerForHost } from '@/lib/workspace/ownership/worktree-runtime-owner-index'
 import {
   PLUGIN_TAB_LABEL_MAX_LENGTH,
   PLUGIN_TAB_LIST_LIMIT
@@ -38,6 +40,13 @@ function storeKeyFor(state: AppState, workspaceId: string): string | null {
       : null
   }
   const worktrees = selectWorktreesByRepo(state)
+  // Why: a paired server's workspace is one copy on that host, so its id names the owner there.
+  const runtime = parsePluginRuntimeWorkspaceId(workspaceId)
+  if (runtime) {
+    return (
+      findIndexedWorktreeOwnerForHost(worktrees, runtime.worktreeId, runtime.hostId)?.id ?? null
+    )
+  }
   const identity = workspaceId.startsWith('identity:') ? workspaceId.slice(9) : null
   const worktree = identity
     ? Object.values(worktrees)

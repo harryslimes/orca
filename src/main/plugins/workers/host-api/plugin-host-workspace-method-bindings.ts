@@ -43,20 +43,6 @@ const terminalReadAnswer = lazyZodSchema(() =>
     })
   })
 )
-const agentLaunchAnswer = lazyZodSchema(() =>
-  z.object({
-    outcome: z.object({ kind: z.literal('terminal'), handle: z.string() }),
-    prompt: z.object({ outcome: z.string() }).optional()
-  })
-)
-
-function failureDetail(error: unknown): string {
-  if (error instanceof PluginHostCallError) {
-    return error.detail ?? error.message
-  }
-  return error instanceof Error ? error.message : String(error)
-}
-
 export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
   'workspace.list': bind(api['workspace.list'], async (params, { services, scope }) =>
     listPluginWorkspaces(
@@ -157,47 +143,6 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
       // `limited`: the runtime itself kept only the newest lines.
       truncated: truncated === true || limited === true || tail.length > limit
     }
-  }),
-  'agent.launch': bind(api['agent.launch'], async (params, ctx) => {
-    const prompt = params.prompt?.trim() ? params.prompt : undefined
-    const published = Promise.withResolvers<unknown>()
-    const launch = effect(
-      ctx,
-      'agent.launch',
-      {
-        target: { kind: 'existing', worktree: workspaceSelector(params.workspaceId) },
-        agent: params.agent,
-        // A terminal, so `terminal.read` and `terminal.sendText` reach the agent the call returns.
-        surface: 'terminal',
-        ...(prompt ? { prompt: { text: prompt, delivery: 'submit' } } : {}),
-        presentation: 'background',
-        launchSource: 'plugin'
-      },
-      published.resolve
-    )
-    // The prompt can outlive the host call while the agent's composer opens.
-    const { handle: terminalId } = agentLaunchAnswer.parse(
-      await Promise.race([published.promise, launch])
-    ).outcome
-    // A plugin that lost approval, or a worker that cancelled, while the call ran gains no close
-    // rights from it.
-    ctx.scope.assertActive()
-    if (!ctx.scope.signal?.aborted) {
-      recordPluginOpenedTerminal(ctx.pluginId, terminalId)
-    }
-    if (prompt) {
-      const logUndelivered = (detail = '') =>
-        ctx.scope.log?.(`agent.launch: the prompt did not reach ${terminalId}${detail}`)
-      void launch.then(
-        (answer) => {
-          if (agentLaunchAnswer.safeParse(answer).data?.prompt?.outcome !== 'handed-to-terminal') {
-            logUndelivered()
-          }
-        },
-        (error: unknown) => logUndelivered(`: ${failureDetail(error)}`)
-      )
-    }
-    return { terminalId }
   }),
   'editor.open': bind(api['editor.open'], async ({ workspaceId, path }, { services, scope }) => {
     assertNotPluginRuntimeWorkspaceId(workspaceId)

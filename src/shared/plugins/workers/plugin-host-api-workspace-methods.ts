@@ -230,13 +230,16 @@ const agentLaunchParams = lazyZodSchema(() =>
     workspaceId,
     agent: pluginAgentSchema,
     /** Sent to the agent as its first message. */
-    prompt: z.string().min(1).max(TEXT_MAX).optional()
+    prompt: z.string().min(1).max(TEXT_MAX).optional(),
+    /** `chat` (default) opens the agent's Orca chat; `terminal` runs its CLI in a terminal. */
+    kind: z.enum(['chat', 'terminal']).optional()
   })
 )
 const agentLaunchResult = lazyZodSchema(() =>
   z.object({
-    /** The agent's terminal, as `terminal.read` and `terminal.sendText` take it. */
-    terminalId
+    kind: z.enum(['chat', 'terminal']),
+    /** The agent's terminal, as `terminal.read` and `terminal.sendText` take it; null for a chat. */
+    terminalId: z.string().min(1).max(ID_MAX).nullable()
   })
 )
 
@@ -341,8 +344,10 @@ export const PLUGIN_WORKSPACE_ACTIONS_API = {
   }),
   'agent.launch': spec({
     summary:
-      "Starts an agent's CLI in a new terminal of a workspace, in the background, and returns as soon as it starts; a `prompt` is sent once the agent is ready.",
+      "Starts an agent in a workspace, in the background, and returns as soon as it starts: a new Orca chat by default, or its CLI in a new terminal with `kind: 'terminal'`; a `prompt` is sent once the agent is ready. A paired Orca server's workspace id works too.",
     since: 3,
+    paramsSince: { kind: 11 },
+    extendedSince: { kind: 11, terminalId: 11 },
     scope: 'any-workspace',
     capability: 'agent:launch',
     mutation: true,

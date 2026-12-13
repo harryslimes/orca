@@ -10,6 +10,7 @@ import { PLUGIN_UI_STATE_API } from './plugin-host-api-ui-state'
 import { PLUGIN_APP_INFO_API } from './plugin-host-api-app-info'
 import { PLUGIN_PROJECT_OPEN_API } from './plugin-host-api-project-open'
 import { PLUGIN_NAVIGATION_API } from './plugin-host-api-navigation'
+import { PLUGIN_SIDEBAR_ACTIONS_API } from './plugin-host-api-sidebar-actions'
 
 export const PLUGIN_HOST_API_1_11_METHODS = {
   ...PLUGIN_EDITOR_TYPOGRAPHY_API,
@@ -22,5 +23,6 @@ export const PLUGIN_HOST_API_1_11_METHODS = {
   ...PLUGIN_UI_STATE_API,
   ...PLUGIN_APP_INFO_API,
   ...PLUGIN_PROJECT_OPEN_API,
-  ...PLUGIN_NAVIGATION_API
+  ...PLUGIN_NAVIGATION_API,
+  ...PLUGIN_SIDEBAR_ACTIONS_API
 } as const

@@ -10,6 +10,7 @@ import {
   TUI_AGENT_DISPLAY_NAMES
 } from '../../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import { translate } from '@/i18n/i18n'
+import { SIDEBAR_OPTION_TITLE_COPY } from './keybinding-title-copy-sidebar-options'
 import { translateSearchKeyword, uniqueKeywords } from '../search/settings-search-keywords'
 
 type StaticKeybindingActionId = Exclude<
@@ -19,6 +20,7 @@ type StaticKeybindingActionId = Exclude<
 
 // Literal keys keep extraction and coverage gates aware of every shortcut title.
 const STATIC_TITLE_COPY = {
+  ...SIDEBAR_OPTION_TITLE_COPY,
   'worktree.quickOpen': () => translate('keybindings.title.1d1d2ec47b', 'Go to file'),
   'app.settings': () => translate('keybindings.title.e316152321', 'Open settings'),
   'app.forceReload': () => translate('keybindings.title.8a1982d598', 'Force reload'),

@@ -140,6 +140,8 @@ declare module 'orca/host' {
     "agent.respond": { params: { orcaSessionId: string; promptId: string; optionId?: string; text?: string }; result: { answered: true }; surfaces: "worker" }
     /** The top-level view, whether the left and right sidebars are open, the right sidebar tab, whether the floating workspace is maximized, and the Settings page shown. Read-only; a plugin uses it to skip an action that is already done, such as opening a panel that is open. Since host API 1.11. */
     "ui.readState": { params: Record<string, never> | undefined; result: { view: string; leftSidebarOpen: boolean; rightSidebarOpen: boolean; rightSidebarTab: string | null; floatingWorkspaceMaximized: boolean | null; settingsPage: string | null }; surfaces: "worker" | "panel" }
+    /** The Orca app version, the version plugins are gated against, the host API major and minor this Orca implements, the platform, and whether this is the desktop app or a headless server. Since host API 1.11. */
+    "app.info": { params: Record<string, never> | undefined; result: { version: string; hostVersion: string; hostApi: { major: number; minor: number }; platform: "darwin" | "linux" | "win32"; surface: "desktop" | "server" }; surfaces: "worker" | "panel" }
     /** Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. Since host API 1.11. */
     "project.open": { params: { projectId: string }; result: { opened: true; workspaceId: string }; surfaces: "worker" }
   }

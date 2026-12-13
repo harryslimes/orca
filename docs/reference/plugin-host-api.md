@@ -65,6 +65,7 @@ Methods whose capability is `none` need no capability but still need the plugin 
 | [`agent.pendingPrompt`](#agentpendingprompt) | `agent:read` | worker | no | 1.11 | The approval or question the agent in this Orca chat is waiting on, with the options it offers and whether it takes a typed answer; `pending` is null when nothing waits. Get `orcaSessionId` from `orca agent list`. Only the chat's own prompt is read: a prompt in a chat on a paired server is read only when this desktop shows that chat. |
 | [`agent.respond`](#agentrespond) | `agent:launch` | worker | yes | 1.11 | Answers the approval or question `agent.pendingPrompt` named, with one of its option ids or with `text` when it allows a typed answer, as the chat's own buttons would. Refused with `conflict` when the prompt is no longer waiting, for example when it was already answered. |
 | [`ui.readState`](#uireadstate) | none | worker, panel | no | 1.11 | The top-level view, whether the left and right sidebars are open, the right sidebar tab, whether the floating workspace is maximized, and the Settings page shown. Read-only; a plugin uses it to skip an action that is already done, such as opening a panel that is open. |
+| [`app.info`](#appinfo) | none | worker, panel | no | 1.11 | The Orca app version, the version plugins are gated against, the host API major and minor this Orca implements, the platform, and whether this is the desktop app or a headless server. |
 | [`project.open`](#projectopen) | `workspace:write` | worker | yes | 1.11 | Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. |
 
 ### `workspace.readContext`
@@ -489,6 +490,14 @@ The top-level view, whether the left and right sidebars are open, the right side
 
 ```ts
 (params?: {}) => { view: string; leftSidebarOpen: boolean; rightSidebarOpen: boolean; rightSidebarTab: string | null; floatingWorkspaceMaximized: boolean | null; settingsPage: string | null }
+```
+
+### `app.info`
+
+The Orca app version, the version plugins are gated against, the host API major and minor this Orca implements, the platform, and whether this is the desktop app or a headless server.
+
+```ts
+(params?: {}) => { version: string; hostVersion: string; hostApi: { major: number; minor: number }; platform: "darwin" | "linux" | "win32"; surface: "desktop" | "server" }
 ```
 
 ### `project.open`

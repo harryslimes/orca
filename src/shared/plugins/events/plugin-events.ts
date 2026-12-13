@@ -11,6 +11,7 @@ import {
 import { pluginEditorTypographySchema } from '../workers/plugin-host-api-editor-typography'
 import { pluginWorkspaceIdSchema } from '../workers/plugin-host-api-workspace-methods'
 import { pluginAgentSessionIdSchema } from '../workers/plugin-host-api-panel-methods'
+import { pluginTabIdSchema } from '../workers/plugin-host-api-tabs'
 
 /**
  * Payload contracts for the v0 plugin event set (workspace lifecycle + agent
@@ -96,12 +97,21 @@ export const workspaceChangedPayloadSchema = lazyZodSchema(() =>
   })
 )
 
+/** Host API 1.11: the active tab of the focused workspace changed; `activeTabId` is what `tabs.list` names active. */
+export const tabChangedPayloadSchema = lazyZodSchema(() =>
+  z.object({
+    workspaceId: pluginWorkspaceIdSchema,
+    activeTabId: pluginTabIdSchema.nullable()
+  })
+)
+
 export const PLUGIN_EVENT_PAYLOAD_SCHEMAS = {
   'workspace.created': workspaceCreatedPayloadSchema,
   'workspace.removed': workspaceRemovedPayloadSchema,
   'agent.status.changed': agentStatusChangedPayloadSchema,
   'workspace.changed': workspaceChangedPayloadSchema,
-  'editor.typography.changed': pluginEditorTypographySchema
+  'editor.typography.changed': pluginEditorTypographySchema,
+  'tab.changed': tabChangedPayloadSchema
 } satisfies Record<PluginEventName, z.ZodType>
 
 /** One line per event for the generated reference and author typings. */
@@ -115,7 +125,9 @@ export const PLUGIN_EVENT_SUMMARIES: Record<PluginEventName, string> = {
   'workspace.changed':
     'The focused workspace changed, or its terminals were opened, closed or renamed; `context` is what `workspace.readContext` now answers, its `workspaceId` included. Each new subscriber first gets the current context.',
   'editor.typography.changed':
-    "What Orca's file editor uses changed (a setting or the editor zoom); the payload is what `editor.readTypography` now answers. Needs no capability."
+    "What Orca's file editor uses changed (a setting or the editor zoom); the payload is what `editor.readTypography` now answers. Needs no capability.",
+  'tab.changed':
+    'The active tab of the focused workspace changed, within one workspace too (a click on another tab, or a switch of workspace); `workspaceId` is the id `workspace.list` gives it and `activeTabId` is what `tabs.list` names active, null when none. Needs `workspace:read`.'
 }
 
 export type PluginEventPayload<E extends PluginEventName> = z.infer<

@@ -86,8 +86,8 @@ const workspaceListResult = lazyZodSchema(() =>
            *  null when it records none (older rows on this machine). A project-group folder gives
            *  its folder's recorded host, null for this machine. From host API 1.11 the list ends
            *  with each paired Orca server's workspaces, whose host is `runtime:<environment>`,
-           *  whose `projectId` is null and which never carry a `status`; of the workspace methods,
-           *  only `workspace.open` takes their id. */
+           *  whose `projectId` is `<that host>|<its repo id>` as `project.list` gives it, and which
+           *  never carry a `status`; of the workspace methods, only `workspace.open` takes their id. */
           hostId: pluginHostIdSchema,
           /** Present only with `includeStatus`, for workspaces Orca has a status for. */
           status: workspaceStatus.optional()
@@ -121,7 +121,8 @@ const projectListResult = lazyZodSchema(() =>
     projects: z
       .array(
         z.object({
-          /** What `workspace.list` rows name as `projectId`. */
+          /** What `workspace.list` rows name as `projectId`, and what `project.open` takes; a paired
+           *  Orca server's project is `runtime:<environment>|<its repo id>`. */
           id: z.string().min(1).max(ID_MAX),
           name: z.string().max(512),
           /** `folder`: a plain folder, with no Git repository. */

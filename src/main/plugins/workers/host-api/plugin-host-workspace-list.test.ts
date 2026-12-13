@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { listPluginWorkspaces } from './plugin-host-workspace-list'
+import { listPluginProjects, listPluginWorkspaces } from './plugin-host-workspace-list'
 import type { PluginPairedRuntimeHosts } from './plugin-paired-runtime-hosts'
 import type { PluginRuntimeRpc } from './plugin-host-runtime-call'
 
@@ -95,7 +95,7 @@ function serverRows(hostId: string) {
       kind: 'worktree',
       name: 'app',
       project: 'App',
-      projectId: null,
+      projectId: `${hostId}|repo1`,
       path: '/home/me/app',
       branch: 'feat',
       hostId
@@ -216,5 +216,26 @@ describe('listPluginWorkspaces', () => {
     expect(result.workspaces[0]).toEqual(serverRows('runtime:env-a')[0])
     expect(result.workspaces.filter((row) => row.path === '/home/me/app')).toHaveLength(1)
     expect(result.truncated).toBe(true)
+  })
+
+  it("gives a paired server's workspace the projectId its project has in project.list", async () => {
+    const pairedRuntimes: PluginPairedRuntimeHosts = {
+      list: async () => [{ environmentId: 'env-a', offline: false }],
+      call: async (_environmentId, method) =>
+        method === 'repo.list'
+          ? { repos: [{ id: 'repo1', displayName: 'App', kind: 'git', path: '/home/me/app' }] }
+          : SERVER_ANSWERS[method]
+    }
+    const localRepos: PluginRuntimeRpc = async (method, params) =>
+      method === 'repo.list'
+        ? { repos: [{ id: 'local1', displayName: 'Local', kind: 'git', path: '/srv/local' }] }
+        : localCall(method, params)
+    const { projects } = await listPluginProjects(localRepos, { pairedRuntimes })
+    const { workspaces } = await listPluginWorkspaces(localCall, false, localCall, {
+      pairedRuntimes
+    })
+    const paired = projects.find((project) => project.hostId === 'runtime:env-a')
+    expect(paired?.id).toBe('runtime:env-a|repo1')
+    expect(workspaces.find((row) => row.hostId === 'runtime:env-a')?.projectId).toBe(paired?.id)
   })
 })

@@ -6,12 +6,22 @@ import {
   PLUGIN_WORKSPACE_LIST_LIMIT,
   pluginWorkspaceId
 } from '../../../../shared/plugins/workers/plugin-host-api-workspace-methods'
-import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import {
+  getRepoExecutionHostId,
+  toRuntimeExecutionHostId
+} from '../../../../shared/execution-host/execution-host'
 import { isRepoHidden } from '../../../../shared/project/catalog/hidden-projects'
 import type { PluginRuntimeRpc } from './plugin-host-runtime-call'
 import type { PluginHostServices } from './plugin-host-method-bindings'
-import type { PluginPairedRuntimeHosts } from './plugin-paired-runtime-hosts'
-import { listPluginRuntimeWorkspaces } from './plugin-host-runtime-workspace-list'
+import {
+  getPluginPairedRuntimeHosts,
+  type PluginPairedRuntimeHosts
+} from './plugin-paired-runtime-hosts'
+import {
+  listPluginRuntimeWorkspaces,
+  PLUGIN_RUNTIME_HOST_LIST_TIMEOUT_MS,
+  pluginRuntimeProjectId
+} from './plugin-host-runtime-workspace-list'
 import {
   fitsPluginBounds,
   LOCAL_PLUGIN_WORKSPACE_NAMING,
@@ -197,24 +207,94 @@ export async function listPluginWorkspaces(
   }
 }
 
-/** `project.list`: the repositories and folders `repo.list` shows, which hides retired rows. */
+/** `project.list`: the repositories and folders `repo.list` shows, which hides retired rows, then
+ *  each paired Orca server's (`runtime:` host, id `<host>|<its repo id>`) it answers in time. */
 export async function listPluginProjects(
-  call: PluginRuntimeRpc
+  call: PluginRuntimeRpc,
+  remote: { pairedRuntimes?: PluginPairedRuntimeHosts | null; signal?: AbortSignal } = {
+    pairedRuntimes: getPluginPairedRuntimeHosts()
+  }
 ): Promise<PluginHostResult<'project.list'>> {
-  const { repos } = projectListAnswer.parse(await call('repo.list', {}))
-  const candidates = repos.slice(0, PLUGIN_PROJECT_LIST_LIMIT).map((repo) => ({
-    id: repo.id,
-    name: (repo.displayName ?? '').slice(0, PLUGIN_WORKSPACE_LABEL_MAX),
-    kind: repo.kind === 'folder' ? ('folder' as const) : ('git' as const),
-    hostId: projectHostId(repo),
-    path: repo.path,
-    hidden: isRepoHidden(repo)
-  }))
+  const [{ repos }, paired] = await Promise.all([
+    call('repo.list', {}).then((answer) => projectListAnswer.parse(answer)),
+    listPairedProjects(remote.pairedRuntimes, remote.signal)
+  ])
+  const local = repos
+    .slice(0, PLUGIN_PROJECT_LIST_LIMIT)
+    .map((repo) => projectRow(repo, projectHostId(repo), repo.id))
+  const room = PLUGIN_PROJECT_LIST_LIMIT - local.length
+  const candidates = [...local, ...paired.slice(0, room)]
   const projects = candidates.filter(
     (project) => project.id.length > 0 && fitsPluginBounds(project)
   )
   return {
     projects,
-    truncated: repos.length > PLUGIN_PROJECT_LIST_LIMIT || projects.length < candidates.length
+    truncated:
+      repos.length > PLUGIN_PROJECT_LIST_LIMIT ||
+      paired.length > room ||
+      projects.length < candidates.length
   }
+}
+
+type ProjectRepo = z.output<typeof projectListAnswer>['repos'][number]
+
+function projectRow(repo: ProjectRepo, hostId: string, id: string) {
+  return {
+    id,
+    name: (repo.displayName ?? '').slice(0, PLUGIN_WORKSPACE_LABEL_MAX),
+    kind: repo.kind === 'folder' ? ('folder' as const) : ('git' as const),
+    hostId,
+    path: repo.path,
+    hidden: isRepoHidden(repo)
+  }
+}
+
+/** The projects of every paired server that is reachable in time; the others are left out. */
+async function listPairedProjects(
+  pairedHosts: PluginPairedRuntimeHosts | null | undefined,
+  signal: AbortSignal | undefined
+): Promise<ReturnType<typeof projectRow>[]> {
+  if (!pairedHosts || signal?.aborted) {
+    return []
+  }
+  const environments = await pairedHosts.list().catch(() => [])
+  const lists = await Promise.all(
+    environments
+      .filter((environment) => !environment.offline)
+      .map(async ({ environmentId }) => {
+        const hostId = toRuntimeExecutionHostId(environmentId)
+        const controller = new AbortController()
+        let timer: ReturnType<typeof setTimeout> | undefined
+        const deadline = new Promise<never>((_, reject) => {
+          timer = setTimeout(() => {
+            controller.abort()
+            reject(new Error('timed out'))
+          }, PLUGIN_RUNTIME_HOST_LIST_TIMEOUT_MS)
+        })
+        try {
+          const answer = await Promise.race([
+            pairedHosts.call(
+              environmentId,
+              'repo.list',
+              {},
+              {
+                timeoutMs: PLUGIN_RUNTIME_HOST_LIST_TIMEOUT_MS,
+                signal: controller.signal
+              }
+            ),
+            deadline
+          ])
+          return projectListAnswer
+            .parse(answer)
+            .repos.map((repo) =>
+              projectRow(repo, hostId, pluginRuntimeProjectId(environmentId, repo.id))
+            )
+        } catch {
+          return []
+        } finally {
+          clearTimeout(timer)
+        }
+      })
+  )
+  return lists.flat()
 }

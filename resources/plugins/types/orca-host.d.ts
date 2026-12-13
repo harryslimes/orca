@@ -286,6 +286,12 @@ declare module 'orca/host' {
       result: { fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean }
       surfaces: "worker" | "panel" | "editor"
     }
+    /** Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. Since host API 1.11. */
+    "project.open": {
+      params: { projectId: string }
+      result: { opened: true; workspaceId: string }
+      surfaces: "worker"
+    }
   }
   export type HostMethodName = keyof HostMethods
   /** Methods a surface may call; any other gets `not_permitted`. */

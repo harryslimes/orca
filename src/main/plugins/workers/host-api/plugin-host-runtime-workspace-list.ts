@@ -4,10 +4,16 @@ import { folderWorkspaceKey } from '../../../../shared/workspace/identity/worksp
 import type { PluginHostResult } from '../../../../shared/plugins/workers/plugin-host-api'
 import type { PluginPairedRuntimeHosts } from './plugin-paired-runtime-hosts'
 import { pluginRuntimeWorkspaceId } from './plugin-runtime-workspace-id'
+import { composeWorktreeHostIdentity } from '../../../../shared/worktree/host-qualified-identity'
 import {
   projectPluginWorkspaceListing,
   type PluginWorkspaceListing
 } from './plugin-workspace-listing-rows'
+
+/** A paired server's project, as `project.list` and `workspace.list` name it: `runtime:<environment>|<its repo id>`. */
+export function pluginRuntimeProjectId(environmentId: string, repoId: string): string {
+  return composeWorktreeHostIdentity(toRuntimeExecutionHostId(environmentId), repoId)
+}
 
 /** Each paired server's whole budget for its three reads. Why 3 s: a reachable server answers
  *  in well under a second, and `workspace.list` must not wait on an unreachable one. */
@@ -62,8 +68,7 @@ async function listHost(
         worktree: (worktree) => ({
           id: pluginRuntimeWorkspaceId(environmentId, worktree.id),
           hostId,
-          // This Orca's `project.list` does not list a paired server's repositories.
-          projectId: null
+          projectId: pluginRuntimeProjectId(environmentId, worktree.repoId)
         }),
         folder: (folder) => ({
           id: pluginRuntimeWorkspaceId(environmentId, folderWorkspaceKey(folder.id)),

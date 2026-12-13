@@ -57,6 +57,8 @@ Methods whose capability is `none` need no capability but still need the plugin 
 | [`agent.open`](#agentopen) | `agent:read` | worker | yes | 1.11 | Switches the window to the workspace of a chat or terminal agent and selects its tab. Never sends anything to the agent or starts or wakes it; `action_failed` when no tab in the window shows it. |
 | [`tabs.list`](#tabslist) | `workspace:read` | worker, panel, editor | no | 1.11 | Lists the tabs of a workspace (every kind, in tab-bar order, by group) with the labels the tab bar shows, and which one is active. Pass `workspaceId` to read a workspace that is not focused. |
 | [`tabs.activate`](#tabsactivate) | `workspace:write` | worker, panel, editor | yes | 1.11 | Selects a tab, switching to its workspace first if needed, as a click on it does; desktop app only. |
+| [`settings.pages`](#settingspages) | none | worker | no | 1.11 | Settings' pages as its sidebar shows them, with the plugin's own section for each plugin that has settings: id, title, group and search keywords. Pages hidden in this profile are left out. |
+| [`settings.open`](#settingsopen) | `workspace:write` | worker | yes | 1.11 | Opens Orca's Settings on a page `settings.pages` lists, or on its default page; the page must exist. Desktop app only. |
 | [`project.open`](#projectopen) | `workspace:write` | worker | yes | 1.11 | Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. |
 
 ### `workspace.readContext`
@@ -417,6 +419,22 @@ Selects a tab, switching to its workspace first if needed, as a click on it does
 
 ```ts
 (params: { tabId: string; workspaceId?: string }) => { activated: true }
+```
+
+### `settings.pages`
+
+Settings' pages as its sidebar shows them, with the plugin's own section for each plugin that has settings: id, title, group and search keywords. Pages hidden in this profile are left out.
+
+```ts
+(params?: {}) => { pages: { id: string; title: string; group: string | null; keywords: string[] }[] }
+```
+
+### `settings.open`
+
+Opens Orca's Settings on a page `settings.pages` lists, or on its default page; the page must exist. Desktop app only.
+
+```ts
+(params?: { page?: string }) => { opened: true; page: string }
 ```
 
 ### `project.open`

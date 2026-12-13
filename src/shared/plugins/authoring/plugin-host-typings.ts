@@ -30,7 +30,7 @@ function docComment(indent: string, text: string): string {
 }
 
 /**
- * Members of a `HostMethods` type literal, one per host method:
+ * Members of a `HostMethods` type literal, one line per host method (keeps orca-host.d.ts under max-lines):
  * `{ params; result; surfaces }`, with `params` including `undefined` when it may be omitted.
  * The one generator for host-method types: `orca/host` uses every method, and the components
  * `orca` module (plugin-declarative-host-typings.ts) embeds a surface's methods.
@@ -72,11 +72,7 @@ export function renderPluginHostMethodMembers(
           : ` @deprecated since ${version(spec.deprecatedSince)}.`
       return [
         docComment(indent, `${spec.summary} ${since}${deprecated}`),
-        `${indent}${JSON.stringify(name)}: {\n`,
-        `${indent}  params: ${paramsText}\n`,
-        `${indent}  result: ${result}\n`,
-        `${indent}  surfaces: ${union(spec.surfaces)}\n`,
-        `${indent}}\n`
+        `${indent}${JSON.stringify(name)}: { params: ${paramsText}; result: ${result}; surfaces: ${union(spec.surfaces)} }\n`
       ].join('')
     })
     .join('')

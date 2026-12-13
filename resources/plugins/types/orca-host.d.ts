@@ -35,281 +35,101 @@ declare module 'orca/host' {
 
   export type HostMethods = {
     /** Id, branch, name and terminal ids of the focused workspace, or null when none is focused. Since host API 1.0. */
-    "workspace.readContext": {
-      params: Record<string, never> | undefined
-      result: { workspaceId?: string; branch: string; displayName: string; terminals: { id: string; title?: string }[] } | null
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "workspace.readContext": { params: Record<string, never> | undefined; result: { workspaceId?: string; branch: string; displayName: string; terminals: { id: string; title?: string }[] } | null; surfaces: "worker" | "panel" | "editor" }
     /** Types text into one terminal named by id, optionally pressing Enter. Since host API 1.0. */
-    "terminal.sendText": {
-      params: { terminalId: string; text: string; enter?: boolean }
-      result: { accepted: boolean }
-      surfaces: "worker"
-    }
+    "terminal.sendText": { params: { terminalId: string; text: string; enter?: boolean }; result: { accepted: boolean }; surfaces: "worker" }
     /** Shows a desktop notification. Since host API 1.0. */
-    "notifications.show": {
-      params: { title: string; body?: string }
-      result: { delivered: boolean }
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "notifications.show": { params: { title: string; body?: string }; result: { delivered: boolean }; surfaces: "worker" | "panel" | "editor" }
     /** Reads a JSON value from the plugin's private store; null when absent. Since host API 1.0 (panels and editors: 1.2). */
-    "storage.get": {
-      params: { key: string }
-      result: { value: JsonValue }
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "storage.get": { params: { key: string }; result: { value: JsonValue }; surfaces: "worker" | "panel" | "editor" }
     /** Writes a JSON value to the plugin's private store. Since host API 1.0 (panels and editors: 1.2). */
-    "storage.set": {
-      params: { key: string; value: JsonValue }
-      result: { ok: true }
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "storage.set": { params: { key: string; value: JsonValue }; result: { ok: true }; surfaces: "worker" | "panel" | "editor" }
     /** Removes a key from the plugin's private store. Since host API 1.0 (panels and editors: 1.2). */
-    "storage.delete": {
-      params: { key: string }
-      result: { ok: true }
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "storage.delete": { params: { key: string }; result: { ok: true }; surfaces: "worker" | "panel" | "editor" }
     /** Lists the keys in the plugin's private store. Since host API 1.0 (panels and editors: 1.2). */
-    "storage.keys": {
-      params: Record<string, never> | undefined
-      result: { keys: string[] }
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "storage.keys": { params: Record<string, never> | undefined; result: { keys: string[] }; surfaces: "worker" | "panel" | "editor" }
     /** Reads a secret from the plugin's encrypted secrets file; null when absent. Since host API 1.0 (panels and editors: 1.2). */
-    "secrets.get": {
-      params: { key: string }
-      result: { value: string | null }
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "secrets.get": { params: { key: string }; result: { value: string | null }; surfaces: "worker" | "panel" | "editor" }
     /** Stores a secret in the plugin's encrypted secrets file. Since host API 1.0 (panels and editors: 1.2). */
-    "secrets.set": {
-      params: { key: string; value: string }
-      result: { ok: true }
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "secrets.set": { params: { key: string; value: string }; result: { ok: true }; surfaces: "worker" | "panel" | "editor" }
     /** Removes a secret from the plugin's encrypted secrets file. Since host API 1.0 (panels and editors: 1.2). */
-    "secrets.delete": {
-      params: { key: string }
-      result: { ok: true }
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "secrets.delete": { params: { key: string }; result: { ok: true }; surfaces: "worker" | "panel" | "editor" }
     /** How secrets are protected at rest: `os-keyring`, or `unavailable` (no OS key store, or Linux `basic_text`), where `secrets.set` fails. Since host API 1.1 (panels and editors: 1.2). */
-    "secrets.protection": {
-      params: Record<string, never> | undefined
-      result: { status: "os-keyring" | "unavailable" }
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "secrets.protection": { params: Record<string, never> | undefined; result: { status: "os-keyring" | "unavailable" }; surfaces: "worker" | "panel" | "editor" }
     /** Reads every setting the plugin owns. Since host API 1.0 (panels and editors: 1.2). */
-    "settings.get": {
-      params: Record<string, never> | undefined
-      result: { settings: Record<string, JsonValue> }
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "settings.get": { params: Record<string, never> | undefined; result: { settings: Record<string, JsonValue> }; surfaces: "worker" | "panel" | "editor" }
     /** Writes one setting the plugin owns. Since host API 1.0 (panels and editors: 1.2). */
-    "settings.set": {
-      params: { key: string; value: JsonValue }
-      result: { ok: true }
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "settings.set": { params: { key: string; value: JsonValue }; result: { ok: true }; surfaces: "worker" | "panel" | "editor" }
     /** Opens an http:, https: or mailto: URL in the default browser. Needs a click or key press in the frame; desktop app only. Orca asks the person before an http(s) host the plugin was not allowed; `opened` is false if they cancel. Since host API 1.1. */
-    "shell.openExternal": {
-      params: { url: string }
-      result: { opened: boolean; reason?: "cancelled" | "consent-unavailable" }
-      surfaces: "panel" | "editor"
-    }
+    "shell.openExternal": { params: { url: string }; result: { opened: boolean; reason?: "cancelled" | "consent-unavailable" }; surfaces: "panel" | "editor" }
     /** Offers data (a string or ArrayBuffer, up to 64 MiB) in Orca's save dialog; the plugin never learns the path. Needs a click or key press in the frame; desktop app only. Since host API 1.1. */
-    "files.saveAs": {
-      params: { suggestedName?: string; mimeType?: string; data: string | ArrayBuffer }
-      result: { status: "saved" | "cancelled" }
-      surfaces: "panel" | "editor"
-    }
+    "files.saveAs": { params: { suggestedName?: string; mimeType?: string; data: string | ArrayBuffer }; result: { status: "saved" | "cancelled" }; surfaces: "panel" | "editor" }
     /** Asks the plugin's own worker to run the handler it registered with `orca.panels.handle(name)`, starting the worker if needed; resolves with what the handler returned. `unknown_method` when no handler has that name. Since host API 1.2. */
-    "plugin.request": {
-      params: { name: string; input?: JsonValue; timeoutMs?: number }
-      result: { output: JsonValue }
-      surfaces: "panel" | "editor"
-    }
+    "plugin.request": { params: { name: string; input?: JsonValue; timeoutMs?: number }; result: { output: JsonValue }; surfaces: "panel" | "editor" }
     /** The agents in the focused workspace, or in the one `workspaceId` names (rejected when no workspace has it): their terminal, title, agent kind, status, session and dispatched task. `agent.status.changed` reports each change after. `blocked` and `waiting` both mean the agent needs a person; which one appears depends on the agent. Since host API 1.2; `workspaceId` since 1.10. */
-    "agents.list": {
-      params: { workspaceId?: string } | undefined
-      result: { agents: { terminalId: string | null; title: string | null; agent: string | null; state: "working" | "blocked" | "waiting" | "done"; stateStartedAt: number; sessionId?: string | null; task?: { title: string } | null }[] }
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "agents.list": { params: { workspaceId?: string } | undefined; result: { agents: { terminalId: string | null; title: string | null; agent: string | null; state: "working" | "blocked" | "waiting" | "done"; stateStartedAt: number; sessionId?: string | null; task?: { title: string } | null }[] }; surfaces: "worker" | "panel" | "editor" }
     /** Delivers a workspace, agent or editor event to this panel as `orca.on(event)`; needs the event's read capability, when it has one. The frame APIs call it for you. Since host API 1.2. */
-    "events.subscribe": {
-      params: { event: "workspace.created" | "workspace.removed" | "agent.status.changed" | "workspace.changed" | "editor.typography.changed" | "tab.changed" }
-      result: { ok: true }
-      surfaces: "panel" | "editor"
-    }
+    "events.subscribe": { params: { event: "workspace.created" | "workspace.removed" | "agent.status.changed" | "workspace.changed" | "editor.typography.changed" | "tab.changed" }; result: { ok: true }; surfaces: "panel" | "editor" }
     /** Changes one of the plugin's `contributes.statusBarItems` (named by `id`): fields given replace their current value, `visible: false` hides it. Desktop app only; lasts until Orca restarts, and is hidden while the plugin is disabled. A plugin with `main` and status bar items has its worker started when it is enabled and kept running while it stays enabled, so a worker can poll and update its items without an event or a hook. Since host API 1.2. */
-    "statusBar.update": {
-      params: { id: string; text?: string; icon?: "activity" | "bar-chart-3" | "bell" | "blocks" | "book" | "bot" | "bug" | "calendar" | "cloud" | "code" | "database" | "file-text" | "flag" | "folder" | "gauge" | "globe" | "hammer" | "layers" | "lightbulb" | "package" | "plug" | "puzzle" | "rocket" | "star" | "terminal" | "wrench" | "zap" | "add" | "remove" | "delete" | "edit" | "refresh" | "search" | "settings" | "check" | "close" | "info" | "warning" | "error" | "open-external" | "copy" | "download" | "upload" | "play" | "pause" | "stop" | "more" | "expand" | "collapse" | "next" | "filter" | "branch" | "file" | "agent" | "link"; tone?: "neutral" | "accent" | "success" | "warning" | "danger"; tooltip?: string; visible?: boolean }
-      result: { ok: true }
-      surfaces: "worker"
-    }
+    "statusBar.update": { params: { id: string; text?: string; icon?: "activity" | "bar-chart-3" | "bell" | "blocks" | "book" | "bot" | "bug" | "calendar" | "cloud" | "code" | "database" | "file-text" | "flag" | "folder" | "gauge" | "globe" | "hammer" | "layers" | "lightbulb" | "package" | "plug" | "puzzle" | "rocket" | "star" | "terminal" | "wrench" | "zap" | "add" | "remove" | "delete" | "edit" | "refresh" | "search" | "settings" | "check" | "close" | "info" | "warning" | "error" | "open-external" | "copy" | "download" | "upload" | "play" | "pause" | "stop" | "more" | "expand" | "collapse" | "next" | "filter" | "branch" | "file" | "agent" | "link"; tone?: "neutral" | "accent" | "success" | "warning" | "danger"; tooltip?: string; visible?: boolean }; result: { ok: true }; surfaces: "worker" }
     /** Reads the current desktop appearance revision for a conditional update. Since host API 1.4. */
-    "appearance.read": {
-      params: Record<string, never> | undefined
-      result: { revision: string }
-      surfaces: "worker"
-    }
+    "appearance.read": { params: Record<string, never> | undefined; result: { revision: string }; surfaces: "worker" }
     /** Publishes owned app/editor and terminal colors and selects them in the desktop. Returns publication, not renderer acknowledgement. Since host API 1.4. */
-    "appearance.apply": {
-      params: { expectedRevision: string; app: string; terminal: string }
-      result: { revision: string; themeId: string; mode: "dark" | "light"; delivery: "published" }
-      surfaces: "worker"
-    }
+    "appearance.apply": { params: { expectedRevision: string; app: string; terminal: string }; result: { revision: string; themeId: string; mode: "dark" | "light"; delivery: "published" }; surfaces: "worker" }
     /** Lists every workspace, Git worktrees and folders, on every host Orca reaches, then (host API 1.11) the workspaces of each paired Orca server, with `skippedHosts` naming servers that could not be read (a WSL host registered as a runtime environment is listed the same way, as `runtime:<environmentId>`, and skipped when WSL hosts are turned off for that launch); `includeStatus` (host API 1.7) adds the agent status of this Orca's rows (paired servers' rows carry none). `hostId` is the host a row records (`local`, `ssh:…`, `runtime:…`), or null when it records none, as for a project-group folder on this machine. Since host API 1.3; `skippedHosts` extended in 1.11. */
-    "workspace.list": {
-      params: { includeStatus?: boolean } | undefined
-      result: { workspaces: { id: string; kind: "worktree" | "folder"; name: string; project?: string | null; projectId?: string | null; path: string; branch: string | null; hostId: string | null; status?: { state: "working" | "permission" | "done" | "active" | "inactive"; unread: boolean; terminalCount: number; lastActivityAt: number | null } }[]; truncated: boolean; statusTruncated?: boolean; skippedHosts?: { hostId: string; reason: "offline" | "timeout" | "error" }[] }
-      surfaces: "worker"
-    }
+    "workspace.list": { params: { includeStatus?: boolean } | undefined; result: { workspaces: { id: string; kind: "worktree" | "folder"; name: string; project?: string | null; projectId?: string | null; path: string; branch: string | null; hostId: string | null; status?: { state: "working" | "permission" | "done" | "active" | "inactive"; unread: boolean; terminalCount: number; lastActivityAt: number | null } }[]; truncated: boolean; statusTruncated?: boolean; skippedHosts?: { hostId: string; reason: "offline" | "timeout" | "error" }[] }; surfaces: "worker" }
     /** Lists your projects (repositories and folders) on every host; `id` is what `workspace.list` rows name as `projectId`. `hostId` is always named: `local`, `ssh:…` or `runtime:…`. Since host API 1.7. */
-    "project.list": {
-      params: Record<string, never> | undefined
-      result: { projects: { id: string; name: string; kind: "git" | "folder"; hostId: string | null; path: string; hidden?: boolean }[]; truncated: boolean }
-      surfaces: "worker"
-    }
+    "project.list": { params: Record<string, never> | undefined; result: { projects: { id: string; name: string; kind: "git" | "folder"; hostId: string | null; path: string; hidden?: boolean }[]; truncated: boolean }; surfaces: "worker" }
     /** Shows a workspace in Orca, as clicking it in the sidebar does; a folder workspace, or (host API 1.11) a paired Orca server's workspace (or a WSL host's, listed the same way), needs the desktop app. Since host API 1.3; `workspaceId` extended in 1.11. */
-    "workspace.open": {
-      params: { workspaceId: string }
-      result: { opened: true }
-      surfaces: "worker"
-    }
+    "workspace.open": { params: { workspaceId: string }; result: { opened: true }; surfaces: "worker" }
     /** Renames a workspace in Orca's sidebar, as renaming it by hand does; the name stays until it is renamed again. Since host API 1.5. */
-    "workspace.rename": {
-      params: { workspaceId: string; name: string }
-      result: { name: string }
-      surfaces: "worker"
-    }
+    "workspace.rename": { params: { workspaceId: string; name: string }; result: { name: string }; surfaces: "worker" }
     /** Opens a terminal in a workspace, optionally running a command, in the background. Since host API 1.3. */
-    "terminal.create": {
-      params: { workspaceId: string; title?: string; command?: string }
-      result: { terminalId: string }
-      surfaces: "worker"
-    }
+    "terminal.create": { params: { workspaceId: string; title?: string; command?: string }; result: { terminalId: string }; surfaces: "worker" }
     /** Reads a terminal's newest output as plain text, at most 2000 lines. Since host API 1.3. */
-    "terminal.read": {
-      params: { terminalId: string; maxLines?: number }
-      result: { lines: string[]; truncated: boolean }
-      surfaces: "worker"
-    }
+    "terminal.read": { params: { terminalId: string; maxLines?: number }; result: { lines: string[]; truncated: boolean }; surfaces: "worker" }
     /** Starts an agent's CLI in a new terminal of a workspace, in the background, and returns as soon as it starts; a `prompt` is sent once the agent is ready. Since host API 1.3. */
-    "agent.launch": {
-      params: { workspaceId: string; agent: string; prompt?: string }
-      result: { terminalId: string }
-      surfaces: "worker"
-    }
+    "agent.launch": { params: { workspaceId: string; agent: string; prompt?: string }; result: { terminalId: string }; surfaces: "worker" }
     /** Opens a file of a workspace in an editor tab of Orca's window; desktop app only. `workspace.open` shows the workspace. Since host API 1.3. */
-    "editor.open": {
-      params: { workspaceId: string; path: string }
-      result: { opened: true }
-      surfaces: "worker"
-    }
+    "editor.open": { params: { workspaceId: string; path: string }; result: { opened: true }; surfaces: "worker" }
     /** Runs one of Orca's built-in actions in its window, never a plugin's replacement of it; desktop app only. Since host API 1.3. */
-    "commands.run": {
-      params: { action: "worktree.history.back" | "worktree.history.forward" | "sidebar.left.toggle" | "sidebar.sleepingWorkspaces.toggle" | "floatingWorkspace.maximize" | "tab.rename" | "workspace.rename" | "workspace.openBoard" | "view.tasks" | "sidebar.right.toggle" | "sidebar.explorer.toggle" | "sidebar.search.toggle" | "sidebar.sourceControl.toggle" | "sidebar.checks.toggle" | "sidebar.ports.toggle" | "tab.nextAllTypes" | "tab.previousAllTypes" | "tab.nextSameType" | "tab.previousSameType" | "tab.previousRecent" | "tab.nextTerminal" | "tab.previousTerminal" | "tab.close" | "tab.reopenClosed" | "tab.moveLeft" | "tab.moveRight" | "app.settings" | "view.plugins" | "dashboard.toggle" | "worktree.palette" | "worktree.quickOpen" | "floatingTerminal.toggle" | "floatingWorkspace.minimize" | "sidebar.childWorkspaces.toggle" | "editor.toggleChangesView" | "pane.toggleMaximize" }
-      result: { ran: true }
-      surfaces: "worker"
-    }
+    "commands.run": { params: { action: "worktree.history.back" | "worktree.history.forward" | "sidebar.left.toggle" | "sidebar.sleepingWorkspaces.toggle" | "floatingWorkspace.maximize" | "tab.rename" | "workspace.rename" | "workspace.openBoard" | "view.tasks" | "sidebar.right.toggle" | "sidebar.explorer.toggle" | "sidebar.search.toggle" | "sidebar.sourceControl.toggle" | "sidebar.checks.toggle" | "sidebar.ports.toggle" | "tab.nextAllTypes" | "tab.previousAllTypes" | "tab.nextSameType" | "tab.previousSameType" | "tab.previousRecent" | "tab.nextTerminal" | "tab.previousTerminal" | "tab.close" | "tab.reopenClosed" | "tab.moveLeft" | "tab.moveRight" | "app.settings" | "view.plugins" | "dashboard.toggle" | "worktree.palette" | "worktree.quickOpen" | "floatingTerminal.toggle" | "floatingWorkspace.minimize" | "sidebar.childWorkspaces.toggle" | "editor.toggleChangesView" | "pane.toggleMaximize" }; result: { ran: true }; surfaces: "worker" }
     /** Hides a project from Orca's sidebar, or shows it again, as Hide Project in its menu does. View-only: its workspaces, terminals, agents and automations keep running, `workspace.list` still lists its workspaces, `project.list` marks it `hidden`, and Orca's Hidden projects list can show it again. It changes one host's copy of the project; on a paired Orca server it hides the project for everyone connected. Since host API 1.9. */
-    "project.setHidden": {
-      params: { projectId: string; hostId?: string; hidden: boolean }
-      result: { hostId: string; hidden: boolean }
-      surfaces: "worker"
-    }
+    "project.setHidden": { params: { projectId: string; hostId?: string; hidden: boolean }; result: { hostId: string; hidden: boolean }; surfaces: "worker" }
     /** Lists a workspace's terminals, at most 50; `workspace.readContext` lists the focused one's. Since host API 1.7. */
-    "terminal.list": {
-      params: { workspaceId: string }
-      result: { terminals: { id: string; title?: string }[]; truncated: boolean }
-      surfaces: "worker"
-    }
+    "terminal.list": { params: { workspaceId: string }; result: { terminals: { id: string; title?: string }[]; truncated: boolean }; surfaces: "worker" }
     /** Shows any terminal's workspace and focuses its pane, as clicking it does; desktop app only. `focused` is false when a newer focus request won or the window did not move to it. Since host API 1.7. */
-    "terminal.focus": {
-      params: { terminalId: string }
-      result: { focused: boolean }
-      surfaces: "worker"
-    }
+    "terminal.focus": { params: { terminalId: string }; result: { focused: boolean }; surfaces: "worker" }
     /** Closes a terminal of the focused workspace, or one this plugin opened (`terminal.create`, `agent.launch`), stopping what runs in it (local or SSH); closing its last pane closes the tab. Any other terminal is refused with `action_failed`. A plugin keeps its terminals until it is disabled or removed. Since host API 1.7. */
-    "terminal.close": {
-      params: { terminalId: string }
-      result: { closed: true }
-      surfaces: "worker"
-    }
+    "terminal.close": { params: { terminalId: string }; result: { closed: true }; surfaces: "worker" }
     /** Creates a workspace (a new branch and worktree) in a Git project, local or SSH, and returns its id; with `agent`, starts that agent there once setup has run, in the background unless `open`; if the agent fails after the workspace exists, the error names its id. Orca's workspace-create and agent hooks run as for any create. Since host API 1.8. */
-    "workspace.create": {
-      params: { projectId: string; hostId?: string; name?: string; baseBranch?: string; agent?: string; prompt?: string; setup?: "skip"; open?: boolean }
-      result: { workspaceId: string; terminalId?: string }
-      surfaces: "worker"
-    }
+    "workspace.create": { params: { projectId: string; hostId?: string; name?: string; baseBranch?: string; agent?: string; prompt?: string; setup?: "skip"; open?: boolean }; result: { workspaceId: string; terminalId?: string }; surfaces: "worker" }
     /** Resumes an agent's earlier session by its `sessionId` in a new terminal of a workspace, in the background; `started` is false when an Orca terminal already runs it. From host API 1.9, a session no Orca pane runs that Agent Session History lists on this computer (among the workspace's own sessions and the 200 newest) is prepared and started as Orca's own Resume does, in the agent account Orca would pick; only `agent:launch` is needed, since the plugin must already know the id. Other sessions, and workspaces on another host, resume by id. In WSL it uses the distro's default agent account, as `agent.launch` does. Since host API 1.8. */
-    "agent.resume": {
-      params: { workspaceId: string; agent: "claude" | "codebuddy" | "codex" | "qoder" | "qoder-cn" | "qwen-code" | "gemini" | "antigravity" | "opencode" | "opencode2" | "pi" | "mimo-code" | "droid" | "grok" | "devin" | "omp" | "prime-agent" | "copilot" | "cursor" | "kimi" | "muse" | "zcode" | "dsh" | "jcode" | "kiro" | "hermes"; sessionId: string }
-      result: { terminalId: string; started: boolean }
-      surfaces: "worker"
-    }
+    "agent.resume": { params: { workspaceId: string; agent: "claude" | "codebuddy" | "codex" | "qoder" | "qoder-cn" | "qwen-code" | "gemini" | "antigravity" | "opencode" | "opencode2" | "pi" | "mimo-code" | "droid" | "grok" | "devin" | "omp" | "prime-agent" | "copilot" | "cursor" | "kimi" | "muse" | "zcode" | "dsh" | "jcode" | "kiro" | "hermes"; sessionId: string }; result: { terminalId: string; started: boolean }; surfaces: "worker" }
     /** Lists the automations this Orca schedules, at most 200, with each one's prompt cut to 4096 characters. Since host API 1.8. */
-    "automation.list": {
-      params: Record<string, never> | undefined
-      result: { automations: { id: string; name: string; agent: string; prompt: string; promptTruncated: boolean; projectId: string | null; hostId: string | null; workspaceId: string | null; workspaceMode: "existing" | "new-per-run"; schedule: string | null; timezone: string; enabled: boolean; nextRunAt: number | null; lastRunAt: number | null; createdByThisPlugin: boolean }[]; truncated: boolean }
-      surfaces: "worker"
-    }
+    "automation.list": { params: Record<string, never> | undefined; result: { automations: { id: string; name: string; agent: string; prompt: string; promptTruncated: boolean; projectId: string | null; hostId: string | null; workspaceId: string | null; workspaceMode: "existing" | "new-per-run"; schedule: string | null; timezone: string; enabled: boolean; nextRunAt: number | null; lastRunAt: number | null; createdByThisPlugin: boolean }[]; truncated: boolean }; surfaces: "worker" }
     /** Creates an automation that starts `agent` with `prompt` on `schedule`, even when the plugin is not running, with the person's settings for that agent; Orca's Automations page shows it as created by the plugin. Since host API 1.8. */
-    "automation.create": {
-      params: { name: string; prompt: string; agent: string; projectId?: string; hostId?: string; workspaceId?: string; schedule: string; timezone?: string; enabled?: boolean; creationKey?: string }
-      result: { automationId: string }
-      surfaces: "worker"
-    }
+    "automation.create": { params: { name: string; prompt: string; agent: string; projectId?: string; hostId?: string; workspaceId?: string; schedule: string; timezone?: string; enabled?: boolean; creationKey?: string }; result: { automationId: string }; surfaces: "worker" }
     /** Changes an automation's name, prompt, schedule, time zone or whether it is enabled. Orca first asks the person about an automation this plugin did not create (or created before it was removed or disabled); if they decline or cannot be asked, or it changes while they are asked, nothing changes and `reason` says why. Orca also asks before a new prompt or schedule, or resuming, for any automation whose runs use extra agent settings the person chose. Since host API 1.8. */
-    "automation.update": {
-      params: { automationId: string; name?: string; prompt?: string; schedule?: string; timezone?: string; enabled?: boolean }
-      result: { updated: boolean; reason?: "cancelled" | "consent-unavailable" | "changed" }
-      surfaces: "worker"
-    }
+    "automation.update": { params: { automationId: string; name?: string; prompt?: string; schedule?: string; timezone?: string; enabled?: boolean }; result: { updated: boolean; reason?: "cancelled" | "consent-unavailable" | "changed" }; surfaces: "worker" }
     /** Deletes an automation. Orca first asks the person about an automation this plugin did not create (or created before it was removed or disabled); if they decline or cannot be asked, or it changes while they are asked, nothing changes and `reason` says why. Since host API 1.8. */
-    "automation.delete": {
-      params: { automationId: string }
-      result: { deleted: boolean; reason?: "cancelled" | "consent-unavailable" | "changed" }
-      surfaces: "worker"
-    }
+    "automation.delete": { params: { automationId: string }; result: { deleted: boolean; reason?: "cancelled" | "consent-unavailable" | "changed" }; surfaces: "worker" }
     /** Past agent sessions in Orca's Agent Session History on this computer (WSL distributions included on Windows), newest first: title, agent, workspace, branch, times, message and token counts, and whether an Orca terminal here runs it. Leaves out Antigravity IDE conversations and subagent transcripts, and never gives the conversation or file paths, though a title can be the start of its first message. `agent.resume` resumes one by its `sessionId`, for agents that resume by id. Since host API 1.9. */
-    "agent.listSessions": {
-      params: { workspaceId?: string; limit?: number } | undefined
-      result: { sessions: { sessionId: string; agent: string; title: string; workspaceId: string | null; hostId: string; branch: string | null; createdAt: number | null; updatedAt: number; messageCount: number; totalTokens: number; running: boolean }[]; truncated: boolean }
-      surfaces: "worker"
-    }
+    "agent.listSessions": { params: { workspaceId?: string; limit?: number } | undefined; result: { sessions: { sessionId: string; agent: string; title: string; workspaceId: string | null; hostId: string; branch: string | null; createdAt: number | null; updatedAt: number; messageCount: number; totalTokens: number; running: boolean }[]; truncated: boolean }; surfaces: "worker" }
     /** The font family, size, weight, line height, ligatures, word wrap and minimap Orca's file editor uses now, editor zoom included. `editor.typography.changed` reports each change after. Since host API 1.6. */
-    "editor.readTypography": {
-      params: Record<string, never> | undefined
-      result: { fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean }
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "editor.readTypography": { params: Record<string, never> | undefined; result: { fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean }; surfaces: "worker" | "panel" | "editor" }
     /** Switches the window to the workspace of a chat or terminal agent and selects its tab. Never sends anything to the agent or starts or wakes it; `action_failed` when no tab in the window shows it. Since host API 1.11. */
-    "agent.open": {
-      params: { orcaSessionId: string } | { sessionId: string }
-      result: { opened: true; workspaceId: string; tabId: string; kind: "chat" | "terminal" }
-      surfaces: "worker"
-    }
+    "agent.open": { params: { orcaSessionId: string } | { sessionId: string }; result: { opened: true; workspaceId: string; tabId: string; kind: "chat" | "terminal" }; surfaces: "worker" }
     /** Lists the tabs of a workspace (every kind, in tab-bar order, by group) with the labels the tab bar shows, and which one is active. Pass `workspaceId` to read a workspace that is not focused. Since host API 1.11. */
-    "tabs.list": {
-      params: { workspaceId?: string } | undefined
-      result: { workspaceId: string; activeTabId: string | null; tabs: { tabId: string; kind: "terminal" | "chat" | "editor" | "browser" | "markdown" | "other"; label: string; groupId: string; index: number; pinned: boolean; active: boolean; agentSessionId: string | null }[]; truncated: boolean }
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "tabs.list": { params: { workspaceId?: string } | undefined; result: { workspaceId: string; activeTabId: string | null; tabs: { tabId: string; kind: "terminal" | "chat" | "editor" | "browser" | "markdown" | "other"; label: string; groupId: string; index: number; pinned: boolean; active: boolean; agentSessionId: string | null }[]; truncated: boolean }; surfaces: "worker" | "panel" | "editor" }
     /** Selects a tab, switching to its workspace first if needed, as a click on it does; desktop app only. Since host API 1.11. */
-    "tabs.activate": {
-      params: { tabId: string; workspaceId?: string }
-      result: { activated: true }
-      surfaces: "worker" | "panel" | "editor"
-    }
+    "tabs.activate": { params: { tabId: string; workspaceId?: string }; result: { activated: true }; surfaces: "worker" | "panel" | "editor" }
+    /** Settings' pages as its sidebar shows them, with the plugin's own section for each plugin that has settings: id, title, group and search keywords. Pages hidden in this profile are left out. Since host API 1.11. */
+    "settings.pages": { params: Record<string, never> | undefined; result: { pages: { id: string; title: string; group: string | null; keywords: string[] }[] }; surfaces: "worker" }
+    /** Opens Orca's Settings on a page `settings.pages` lists, or on its default page; the page must exist. Desktop app only. Since host API 1.11. */
+    "settings.open": { params: { page?: string } | undefined; result: { opened: true; page: string }; surfaces: "worker" }
     /** Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. Since host API 1.11. */
-    "project.open": {
-      params: { projectId: string }
-      result: { opened: true; workspaceId: string }
-      surfaces: "worker"
-    }
+    "project.open": { params: { projectId: string }; result: { opened: true; workspaceId: string }; surfaces: "worker" }
   }
   export type HostMethodName = keyof HostMethods
   /** Methods a surface may call; any other gets `not_permitted`. */

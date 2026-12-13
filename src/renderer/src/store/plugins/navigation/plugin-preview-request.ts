@@ -22,12 +22,23 @@ export const usePluginPreviewRequestStore = create<{
   catalogToAdd: PluginCatalogToAdd | null
   /** A plugin kind to browse, e.g. "themes"; the plugin manager opens its list filtered to it. */
   browseKind: PluginFilterKind | null
+  /** An installed plugin whose page the plugin manager opens; set by `requestPluginPage`. */
+  pluginPage: string | null
 }>()(() => ({
   request: null,
   link: null,
   catalogToAdd: null,
-  browseKind: null
+  browseKind: null,
+  pluginPage: null
 }))
+
+/** Opens Settings → Plugins at one installed plugin's page, its settings section included. */
+export function requestPluginPage(pluginKey: string): void {
+  usePluginPreviewRequestStore.setState({ pluginPage: pluginKey })
+  const state = useAppStore.getState()
+  state.openSettingsTarget({ pane: 'plugins', repoId: null })
+  state.openSettingsPage()
+}
 
 /** Opens Settings → Plugins listing one kind of plugin, installed and not. */
 export function requestPluginBrowse(browseKind: PluginFilterKind): void {

@@ -7,6 +7,7 @@ import {
 } from '../panels/guest-isolation/plugin-frame-guest-diagnostics'
 import { setPluginHostRendererRequest } from './plugin-host-renderer-actions'
 import { requestPluginViewFromRenderer } from './plugin-view-renderer-relay'
+import { relayPluginNavigationChanges } from './plugin-navigation-events'
 
 const HOST_ACTION_TIMEOUT_MS = 10_000
 
@@ -30,6 +31,7 @@ export function bindPluginDesktopViews(
       ? requestPluginViewFromRenderer(window.webContents, body, HOST_ACTION_TIMEOUT_MS)
       : null
   })
+  relayPluginNavigationChanges(service, getMainWindow)
   setPluginViewForRpc(async () => {
     const [{ createPluginViewDesktop }, { isPluginShotWindowShown }, { listPluginsForClients }] =
       await Promise.all([

@@ -9,6 +9,7 @@ import { PLUGIN_AGENT_RESPOND_API } from './plugin-host-api-agent-respond'
 import { PLUGIN_UI_STATE_API } from './plugin-host-api-ui-state'
 import { PLUGIN_APP_INFO_API } from './plugin-host-api-app-info'
 import { PLUGIN_PROJECT_OPEN_API } from './plugin-host-api-project-open'
+import { PLUGIN_NAVIGATION_API } from './plugin-host-api-navigation'
 
 export const PLUGIN_HOST_API_1_11_METHODS = {
   ...PLUGIN_EDITOR_TYPOGRAPHY_API,
@@ -20,5 +21,6 @@ export const PLUGIN_HOST_API_1_11_METHODS = {
   ...PLUGIN_AGENT_RESPOND_API,
   ...PLUGIN_UI_STATE_API,
   ...PLUGIN_APP_INFO_API,
-  ...PLUGIN_PROJECT_OPEN_API
+  ...PLUGIN_PROJECT_OPEN_API,
+  ...PLUGIN_NAVIGATION_API
 } as const

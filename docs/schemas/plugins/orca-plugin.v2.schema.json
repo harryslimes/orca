@@ -208,9 +208,9 @@
         },
         "events": {
           "default": [],
-          "description": "Events delivered to the plugin worker. At most 6.",
+          "description": "Events delivered to the plugin worker. At most 7.",
           "x-orca-since": "1.4.160",
-          "maxItems": 6,
+          "maxItems": 7,
           "type": "array",
           "items": {
             "$ref": "#/$defs/EventContribution"
@@ -792,7 +792,8 @@
             "agent.status.changed",
             "workspace.changed",
             "editor.typography.changed",
-            "tab.changed"
+            "tab.changed",
+            "navigation.changed"
           ],
           "description": "Event delivered to the plugin worker.",
           "x-orca-since": "1.4.160",
@@ -802,7 +803,8 @@
             "agent.status.changed": "1.4.160",
             "workspace.changed": "1.4.246",
             "editor.typography.changed": "1.4.257",
-            "tab.changed": "1.4.310"
+            "tab.changed": "1.4.310",
+            "navigation.changed": "1.4.310"
           }
         }
       },

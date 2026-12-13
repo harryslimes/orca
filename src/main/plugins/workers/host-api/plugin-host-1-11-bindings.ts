@@ -8,6 +8,7 @@ import { PLUGIN_AGENT_RESPOND_HANDLERS } from './plugin-host-agent-respond-bindi
 import { PLUGIN_UI_STATE_HANDLERS } from './plugin-host-ui-state-bindings'
 import { PLUGIN_APP_INFO_HANDLERS } from './plugin-host-app-info-bindings'
 import { PLUGIN_PROJECT_OPEN_HANDLERS } from './plugin-host-project-open-bindings'
+import { PLUGIN_NAVIGATION_HANDLERS } from './plugin-host-navigation-bindings'
 
 export const PLUGIN_HOST_API_1_11_HANDLERS = {
   ...PLUGIN_AGENT_OPEN_HANDLERS,
@@ -18,5 +19,6 @@ export const PLUGIN_HOST_API_1_11_HANDLERS = {
   ...PLUGIN_AGENT_RESPOND_HANDLERS,
   ...PLUGIN_UI_STATE_HANDLERS,
   ...PLUGIN_APP_INFO_HANDLERS,
-  ...PLUGIN_PROJECT_OPEN_HANDLERS
+  ...PLUGIN_PROJECT_OPEN_HANDLERS,
+  ...PLUGIN_NAVIGATION_HANDLERS
 }

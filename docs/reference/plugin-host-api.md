@@ -67,6 +67,9 @@ Methods whose capability is `none` need no capability but still need the plugin 
 | [`ui.readState`](#uireadstate) | none | worker, panel | no | 1.11 | The top-level view, whether the left and right sidebars are open, the right sidebar tab, whether the floating workspace is maximized, and the Settings page shown. Read-only; a plugin uses it to skip an action that is already done, such as opening a panel that is open. |
 | [`app.info`](#appinfo) | none | worker, panel | no | 1.11 | The Orca app version, the version plugins are gated against, the host API major and minor this Orca implements, the platform, and whether this is the desktop app or a headless server. |
 | [`project.open`](#projectopen) | `workspace:write` | worker | yes | 1.11 | Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. |
+| [`navigation.back`](#navigationback) | `workspace:write` | worker, panel | yes | 1.11 | Goes back in the window's history as the titlebar Back arrow does, `steps` times (default 1), skipping entries whose workspace is gone; when Settings is shown, the first step closes it. Returns how many steps it took and the history after. Desktop app only. |
+| [`navigation.forward`](#navigationforward) | `workspace:write` | worker, panel | yes | 1.11 | Goes forward in the window's history as the titlebar Forward arrow does, `steps` times (default 1). Returns how many steps it took and the history after. Desktop app only. |
+| [`navigation.history`](#navigationhistory) | `workspace:read` | worker, panel | no | 1.11 | The window's back/forward history: every entry (a workspace, or a page such as Tasks or Automations) with its label, the current index, and whether going back or forward would move. Workspaces, tasks and the Tasks, Automations, Artifacts and Skills pages are entries, as clicks record them; tabs and Settings are not. |
 
 ### `workspace.readContext`
 
@@ -209,7 +212,7 @@ The agents in the focused workspace, or in the one `workspaceId` names (rejected
 Delivers a workspace, agent or editor event to this panel as `orca.on(event)`; needs the event's read capability, when it has one. The frame APIs call it for you.
 
 ```ts
-(params: { event: "workspace.created" | "workspace.removed" | "agent.status.changed" | "workspace.changed" | "editor.typography.changed" | "tab.changed" }) => { ok: true }
+(params: { event: "workspace.created" | "workspace.removed" | "agent.status.changed" | "workspace.changed" | "editor.typography.changed" | "tab.changed" | "navigation.changed" }) => { ok: true }
 ```
 
 ### `statusBar.update`
@@ -508,6 +511,30 @@ Opens a project's most recently used workspace in Orca's window, wherever it liv
 (params: { projectId: string }) => { opened: true; workspaceId: string }
 ```
 
+### `navigation.back`
+
+Goes back in the window's history as the titlebar Back arrow does, `steps` times (default 1), skipping entries whose workspace is gone; when Settings is shown, the first step closes it. Returns how many steps it took and the history after. Desktop app only.
+
+```ts
+(params?: { steps?: number }) => { moved: number; history: { entries: JSON[]; index: number; canGoBack: boolean; canGoForward: boolean } }
+```
+
+### `navigation.forward`
+
+Goes forward in the window's history as the titlebar Forward arrow does, `steps` times (default 1). Returns how many steps it took and the history after. Desktop app only.
+
+```ts
+(params?: { steps?: number }) => { moved: number; history: { entries: JSON[]; index: number; canGoBack: boolean; canGoForward: boolean } }
+```
+
+### `navigation.history`
+
+The window's back/forward history: every entry (a workspace, or a page such as Tasks or Automations) with its label, the current index, and whether going back or forward would move. Workspaces, tasks and the Tasks, Automations, Artifacts and Skills pages are entries, as clicks record them; tabs and Settings are not.
+
+```ts
+(params?: {}) => { entries: JSON[]; index: number; canGoBack: boolean; canGoForward: boolean }
+```
+
 ## Events
 
 A worker receives the events its manifest lists in `contributes.events` through `orca.events.on(event, handler)`, which returns `{ dispose() }`. Each needs `main`, the `trusted-worker` profile and its domain's capability (`workspace:read` or `agent:read`; editor events need none). `orca plugin types` writes the payloads as `PluginEvents` in `orca/host`.
@@ -520,6 +547,7 @@ A worker receives the events its manifest lists in `contributes.events` through 
 | `workspace.changed` | `{ context: { workspaceId?: string; branch: string; displayName: string; terminals: { id: string; title?: string }[] } \| null }` | The focused workspace changed, or its terminals were opened, closed or renamed; `context` is what `workspace.readContext` now answers, its `workspaceId` included. Each new subscriber first gets the current context. |
 | `editor.typography.changed` | `{ fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" \| "off"; minimap: boolean }` | What Orca's file editor uses changed (a setting or the editor zoom); the payload is what `editor.readTypography` now answers. Needs no capability. |
 | `tab.changed` | `{ workspaceId: string; activeTabId: string \| null }` | The active tab of the focused workspace changed, within one workspace too (a click on another tab, or a switch of workspace); `workspaceId` is the id `workspace.list` gives it and `activeTabId` is what `tabs.list` names active, null when none. Needs `workspace:read`. |
+| `navigation.changed` | `{ entries: JSON[]; index: number; canGoBack: boolean; canGoForward: boolean }` | The window's back/forward history changed: an entry was added, or Back, Forward or a plugin moved through it, or Settings opened or closed over it; the payload is what `navigation.history` now answers. Needs `workspace:read`. |
 
 ## Hooks
 

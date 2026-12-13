@@ -69,7 +69,7 @@ declare module 'orca/host' {
     /** The agents in the focused workspace, or in the one `workspaceId` names (rejected when no workspace has it): their terminal, title, agent kind, status, session and dispatched task. `agent.status.changed` reports each change after. `blocked` and `waiting` both mean the agent needs a person; which one appears depends on the agent. Since host API 1.2; `workspaceId` since 1.10. */
     "agents.list": { params: { workspaceId?: string } | undefined; result: { agents: { terminalId: string | null; title: string | null; agent: string | null; state: "working" | "blocked" | "waiting" | "done"; stateStartedAt: number; sessionId?: string | null; task?: { title: string } | null }[] }; surfaces: "worker" | "panel" | "editor" }
     /** Delivers a workspace, agent or editor event to this panel as `orca.on(event)`; needs the event's read capability, when it has one. The frame APIs call it for you. Since host API 1.2. */
-    "events.subscribe": { params: { event: "workspace.created" | "workspace.removed" | "agent.status.changed" | "workspace.changed" | "editor.typography.changed" | "tab.changed" }; result: { ok: true }; surfaces: "panel" | "editor" }
+    "events.subscribe": { params: { event: "workspace.created" | "workspace.removed" | "agent.status.changed" | "workspace.changed" | "editor.typography.changed" | "tab.changed" | "navigation.changed" }; result: { ok: true }; surfaces: "panel" | "editor" }
     /** Changes one of the plugin's `contributes.statusBarItems` (named by `id`): fields given replace their current value, `visible: false` hides it. Desktop app only; lasts until Orca restarts, and is hidden while the plugin is disabled. A plugin with `main` and status bar items has its worker started when it is enabled and kept running while it stays enabled, so a worker can poll and update its items without an event or a hook. Since host API 1.2. */
     "statusBar.update": { params: { id: string; text?: string; icon?: "activity" | "bar-chart-3" | "bell" | "blocks" | "book" | "bot" | "bug" | "calendar" | "cloud" | "code" | "database" | "file-text" | "flag" | "folder" | "gauge" | "globe" | "hammer" | "layers" | "lightbulb" | "package" | "plug" | "puzzle" | "rocket" | "star" | "terminal" | "wrench" | "zap" | "add" | "remove" | "delete" | "edit" | "refresh" | "search" | "settings" | "check" | "close" | "info" | "warning" | "error" | "open-external" | "copy" | "download" | "upload" | "play" | "pause" | "stop" | "more" | "expand" | "collapse" | "next" | "filter" | "branch" | "file" | "agent" | "link"; tone?: "neutral" | "accent" | "success" | "warning" | "danger"; tooltip?: string; visible?: boolean }; result: { ok: true }; surfaces: "worker" }
     /** Reads the current desktop appearance revision for a conditional update. Since host API 1.4. */
@@ -144,6 +144,12 @@ declare module 'orca/host' {
     "app.info": { params: Record<string, never> | undefined; result: { version: string; hostVersion: string; hostApi: { major: number; minor: number }; platform: "darwin" | "linux" | "win32"; surface: "desktop" | "server" }; surfaces: "worker" | "panel" }
     /** Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. Since host API 1.11. */
     "project.open": { params: { projectId: string }; result: { opened: true; workspaceId: string }; surfaces: "worker" }
+    /** Goes back in the window's history as the titlebar Back arrow does, `steps` times (default 1), skipping entries whose workspace is gone; when Settings is shown, the first step closes it. Returns how many steps it took and the history after. Desktop app only. Since host API 1.11. */
+    "navigation.back": { params: { steps?: number } | undefined; result: { moved: number; history: { entries: JsonValue[]; index: number; canGoBack: boolean; canGoForward: boolean } }; surfaces: "worker" | "panel" }
+    /** Goes forward in the window's history as the titlebar Forward arrow does, `steps` times (default 1). Returns how many steps it took and the history after. Desktop app only. Since host API 1.11. */
+    "navigation.forward": { params: { steps?: number } | undefined; result: { moved: number; history: { entries: JsonValue[]; index: number; canGoBack: boolean; canGoForward: boolean } }; surfaces: "worker" | "panel" }
+    /** The window's back/forward history: every entry (a workspace, or a page such as Tasks or Automations) with its label, the current index, and whether going back or forward would move. Workspaces, tasks and the Tasks, Automations, Artifacts and Skills pages are entries, as clicks record them; tabs and Settings are not. Since host API 1.11. */
+    "navigation.history": { params: Record<string, never> | undefined; result: { entries: JsonValue[]; index: number; canGoBack: boolean; canGoForward: boolean }; surfaces: "worker" | "panel" }
   }
   export type HostMethodName = keyof HostMethods
   /** Methods a surface may call; any other gets `not_permitted`. */
@@ -176,6 +182,8 @@ declare module 'orca/host' {
     "editor.typography.changed": { fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean }
     /** The active tab of the focused workspace changed, within one workspace too (a click on another tab, or a switch of workspace); `workspaceId` is the id `workspace.list` gives it and `activeTabId` is what `tabs.list` names active, null when none. Needs `workspace:read`. */
     "tab.changed": { workspaceId: string; activeTabId: string | null }
+    /** The window's back/forward history changed: an entry was added, or Back, Forward or a plugin moved through it, or Settings opened or closed over it; the payload is what `navigation.history` now answers. Needs `workspace:read`. */
+    "navigation.changed": { entries: JsonValue[]; index: number; canGoBack: boolean; canGoForward: boolean }
   }
   export type PluginEventName = keyof PluginEvents
 

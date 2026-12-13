@@ -12,6 +12,7 @@ import { pluginEditorTypographySchema } from '../workers/plugin-host-api-editor-
 import { pluginWorkspaceIdSchema } from '../workers/plugin-host-api-workspace-methods'
 import { pluginAgentSessionIdSchema } from '../workers/plugin-host-api-panel-methods'
 import { pluginTabIdSchema } from '../workers/plugin-host-api-tabs'
+import { pluginNavigationHistorySchema } from '../workers/plugin-host-api-navigation'
 
 /**
  * Payload contracts for the v0 plugin event set (workspace lifecycle + agent
@@ -111,7 +112,8 @@ export const PLUGIN_EVENT_PAYLOAD_SCHEMAS = {
   'agent.status.changed': agentStatusChangedPayloadSchema,
   'workspace.changed': workspaceChangedPayloadSchema,
   'editor.typography.changed': pluginEditorTypographySchema,
-  'tab.changed': tabChangedPayloadSchema
+  'tab.changed': tabChangedPayloadSchema,
+  'navigation.changed': pluginNavigationHistorySchema
 } satisfies Record<PluginEventName, z.ZodType>
 
 /** One line per event for the generated reference and author typings. */
@@ -127,7 +129,9 @@ export const PLUGIN_EVENT_SUMMARIES: Record<PluginEventName, string> = {
   'editor.typography.changed':
     "What Orca's file editor uses changed (a setting or the editor zoom); the payload is what `editor.readTypography` now answers. Needs no capability.",
   'tab.changed':
-    'The active tab of the focused workspace changed, within one workspace too (a click on another tab, or a switch of workspace); `workspaceId` is the id `workspace.list` gives it and `activeTabId` is what `tabs.list` names active, null when none. Needs `workspace:read`.'
+    'The active tab of the focused workspace changed, within one workspace too (a click on another tab, or a switch of workspace); `workspaceId` is the id `workspace.list` gives it and `activeTabId` is what `tabs.list` names active, null when none. Needs `workspace:read`.',
+  'navigation.changed':
+    "The window's back/forward history changed: an entry was added, or Back, Forward or a plugin moved through it, or Settings opened or closed over it; the payload is what `navigation.history` now answers. Needs `workspace:read`."
 }
 
 export type PluginEventPayload<E extends PluginEventName> = z.infer<

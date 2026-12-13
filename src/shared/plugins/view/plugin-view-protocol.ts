@@ -15,6 +15,8 @@ export const PLUGIN_VIEW_REPLY_CHANNEL = 'plugins:viewReply'
 /** A consented http(s) URL from a click on a plugin's Link or Markdown link control, for the
  *  window's link setting to route. */
 export const PLUGIN_OPEN_HTTP_LINK_CHANNEL = 'plugins:openHttpLink'
+/** The window's back/forward history after it changed, for the `navigation.changed` plugin event. */
+export const PLUGIN_NAVIGATION_CHANGED_CHANNEL = 'plugins:navigationChanged'
 
 /** The modifier keys of a click on a plugin's Link or Markdown link control. */
 export type PluginLinkClick = NonNullable<PluginPanelActionCall['click']>

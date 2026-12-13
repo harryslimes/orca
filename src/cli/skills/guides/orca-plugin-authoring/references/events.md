@@ -18,6 +18,8 @@ List each in `contributes.events` (`{ "on": "<event>" }`), with `main`, the `tru
   `{ fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean }`
 - `tab.changed` (capability `workspace:read`; since 1.4.310): The active tab of the focused workspace changed, within one workspace too (a click on another tab, or a switch of workspace); `workspaceId` is the id `workspace.list` gives it and `activeTabId` is what `tabs.list` names active, null when none. Needs `workspace:read`.
   `{ workspaceId: string; activeTabId: string | null }`
+- `navigation.changed` (capability `workspace:read`; since 1.4.310): The window's back/forward history changed: an entry was added, or Back, Forward or a plugin moved through it, or Settings opened or closed over it; the payload is what `navigation.history` now answers. Needs `workspace:read`.
+  `{ entries: JSON[]; index: number; canGoBack: boolean; canGoForward: boolean }`
 
 ## Frame events (`orca.on(event, handler)` in HTML panels and custom editors)
 

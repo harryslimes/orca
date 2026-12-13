@@ -12,6 +12,7 @@ import {
   type PluginStatusBarOverrides
 } from '../../../shared/plugins/contributions/plugin-status-bar-state'
 import {
+  PLUGIN_NAVIGATION_CHANGED_CHANNEL,
   PLUGIN_OPEN_HTTP_LINK_CHANNEL,
   PLUGIN_VIEW_REPLY_CHANNEL,
   PLUGIN_VIEW_REQUEST_CHANNEL,
@@ -110,6 +111,8 @@ export const pluginsApi = {
     }
   },
   answerViewRequest: (reply) => ipcRenderer.send(PLUGIN_VIEW_REPLY_CHANNEL, reply),
+  publishNavigationHistory: (history) =>
+    ipcRenderer.send(PLUGIN_NAVIGATION_CHANGED_CHANNEL, history),
   onOpenHttpLink: (callback): (() => void) => {
     const listener = (
       _event: Electron.IpcRendererEvent,

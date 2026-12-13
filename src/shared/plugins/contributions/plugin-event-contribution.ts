@@ -18,7 +18,8 @@ export const PLUGIN_EVENT_NAMES = [
   'agent.status.changed',
   'workspace.changed',
   'editor.typography.changed',
-  'tab.changed'
+  'tab.changed',
+  'navigation.changed'
 ] as const
 export const PLUGIN_EVENT_SUBSCRIPTION_LIMIT = PLUGIN_EVENT_NAMES.length
 
@@ -31,7 +32,8 @@ export const PLUGIN_EVENT_SINCE: Record<PluginEventName, string> = {
   'agent.status.changed': PLUGIN_SCHEMA_SINCE_V1,
   'workspace.changed': PLUGIN_PANEL_BRIDGE_SINCE,
   'editor.typography.changed': PLUGIN_EDITOR_TYPOGRAPHY_SINCE,
-  'tab.changed': PLUGIN_HOST_API_1_11_SINCE
+  'tab.changed': PLUGIN_HOST_API_1_11_SINCE,
+  'navigation.changed': PLUGIN_HOST_API_1_11_SINCE
 }
 
 /** Format 1 event names, rewritten on parse and still dispatched to handlers registered under them. */
@@ -48,7 +50,8 @@ export const PLUGIN_EVENT_CAPABILITY: Record<PluginEventName, PluginCapabilityKi
   'agent.status.changed': 'agent:read',
   'workspace.changed': 'workspace:read',
   'editor.typography.changed': null,
-  'tab.changed': 'workspace:read'
+  'tab.changed': 'workspace:read',
+  'navigation.changed': 'workspace:read'
 }
 
 /** Whether a plugin with these grants (null: not approved) may hear `event`. */

@@ -1,73 +1,34 @@
 import type { StateCreator } from 'zustand'
 import type { AppState } from '../../types'
-import { findFirstIndexedWorktree } from '../../../lib/workspace/ownership/worktree-runtime-owner-index'
-import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
-import type { JiraIssue } from '../../../../../shared/jira/jira-types'
-import type { LinearIssue } from '../../../../../shared/linear/issue-types'
-import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
-import {
-  getTaskSourceCacheScope,
-  type TaskSourceContext
-} from '../../../../../shared/work-items/task-source-context'
-import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
+import { getTaskSourceCacheScope } from '../../../../../shared/work-items/task-source-context'
 import { isPersonWorkspaceKey } from '../../../../../shared/workspace/identity/person-workspace-key'
+import { automationsPageLocationKey, isAutomationsHistoryEntry } from './automations-page-location'
 import {
-  automationsPageLocationKey,
-  isAutomationsHistoryEntry,
-  type AutomationsPageLocation
-} from './automations-page-location'
-import {
-  selectFolderWorkspaces,
-  selectWorktreesByRepo
-} from '../../workspaces/catalog/workspace-record-fields'
+  isLiveEntry,
+  isSimpleViewEntry,
+  isViewEntry,
+  type WorkspaceCatalog,
+  type WorktreeNavHistoryEntry,
+  type WorktreeNavHistorySimpleViewEntry,
+  type WorktreeNavHistoryViewEntry
+} from './workspace-navigation-history-entries'
+import { navigateWorktreeHistory } from './workspace-navigation-history-move'
+
+export type {
+  WorktreeNavHistoryAutomationsPageEntry,
+  WorktreeNavHistoryEntry,
+  WorktreeNavHistorySimpleViewEntry,
+  WorktreeNavHistoryTaskDetailEntry,
+  WorktreeNavHistoryViewEntry
+} from './workspace-navigation-history-entries'
+export { isLiveEntry, isViewEntry } from './workspace-navigation-history-entries'
+export {
+  setWorktreeNavActivator,
+  setWorktreeNavViewActivator
+} from './workspace-navigation-history-move'
 
 // Why: bound per-session history growth; 50 keeps goBack/goForward's linear scans cheap yet is never hit in normal use.
 const MAX_HISTORY = 50
-
-// Why: entries may be page sentinels, not just worktree IDs; names keep the "worktree" prefix for call-site stability.
-export type WorktreeNavHistorySimpleViewEntry = 'tasks' | 'automations' | 'artifacts' | 'skills'
-const SIMPLE_VIEW_ENTRIES: readonly WorktreeNavHistorySimpleViewEntry[] = [
-  'tasks',
-  'automations',
-  'artifacts',
-  'skills'
-]
-export type WorktreeNavHistoryTaskDetailEntry =
-  | {
-      kind: 'task-detail'
-      source: 'github'
-      workItem: GitHubWorkItem
-      sourceContext?: TaskSourceContext | null
-      initialTab?: 'conversation' | 'checks' | 'files'
-    }
-  | {
-      kind: 'task-detail'
-      source: 'linear'
-      issue: LinearIssue
-      sourceContext?: TaskSourceContext | null
-    }
-  | {
-      kind: 'task-detail'
-      source: 'gitlab'
-      workItem: GitLabWorkItem
-      sourceContext?: TaskSourceContext | null
-    }
-  | {
-      kind: 'task-detail'
-      source: 'jira'
-      issue: JiraIssue
-      sourceContext?: TaskSourceContext | null
-    }
-/** One Automations sub-page, so titlebar Back steps through them like any other page. */
-export type WorktreeNavHistoryAutomationsPageEntry = {
-  kind: 'automations-page'
-  location: AutomationsPageLocation
-}
-export type WorktreeNavHistoryViewEntry =
-  | WorktreeNavHistorySimpleViewEntry
-  | WorktreeNavHistoryTaskDetailEntry
-  | WorktreeNavHistoryAutomationsPageEntry
-export type WorktreeNavHistoryEntry = (string & {}) | WorktreeNavHistoryViewEntry
 
 export type WorktreeNavHistorySlice = {
   // Linear history, oldest -> newest.
@@ -81,36 +42,6 @@ export type WorktreeNavHistorySlice = {
   recordViewVisit: (entry: WorktreeNavHistoryViewEntry) => void
   goBackWorktree: () => void
   goForwardWorktree: () => void
-}
-
-type ActivateFn = (worktreeId: string) => unknown
-type ViewActivateFn = (entry: WorktreeNavHistoryViewEntry) => void
-
-// Why: injected via setWorktreeNavActivator to avoid an import cycle (activation imports the store).
-let activator: ActivateFn | null = null
-let viewActivator: ViewActivateFn | null = null
-
-export function setWorktreeNavActivator(fn: ActivateFn | null): void {
-  activator = fn
-}
-
-// Why: injected to avoid an import cycle — the UI slice already depends on this module.
-export function setWorktreeNavViewActivator(fn: ViewActivateFn | null): void {
-  viewActivator = fn
-}
-
-function isSimpleViewEntry(
-  entry: WorktreeNavHistoryEntry
-): entry is WorktreeNavHistorySimpleViewEntry {
-  return (
-    typeof entry === 'string' &&
-    SIMPLE_VIEW_ENTRIES.includes(entry as WorktreeNavHistorySimpleViewEntry)
-  )
-}
-
-// Why: view entries count as live unconditionally — findWorktreeById can't resolve page sentinels.
-export function isViewEntry(entry: WorktreeNavHistoryEntry): entry is WorktreeNavHistoryViewEntry {
-  return isSimpleViewEntry(entry) || typeof entry === 'object'
 }
 
 function isTaskStackEntry(entry: WorktreeNavHistoryEntry): boolean {
@@ -150,21 +81,6 @@ function getHistoryEntryKey(entry: WorktreeNavHistoryEntry): string {
       ? getTaskSourceCacheScope(entry.sourceContext)
       : 'legacy'
   return `view:task-detail:linear:${sourceScope}:${entry.issue.workspaceId ?? 'selected'}:${entry.issue.id}`
-}
-
-type WorkspaceCatalog = Pick<AppState, 'folderWorkspaces' | 'worktreesByRepo'>
-
-export function isLiveEntry(entry: WorktreeNavHistoryEntry, state: WorkspaceCatalog): boolean {
-  if (isViewEntry(entry)) {
-    return true
-  }
-  const workspaceScope = parseWorkspaceKey(entry)
-  if (workspaceScope?.type === 'folder') {
-    return selectFolderWorkspaces(state).some(
-      (workspace) => workspace.id === workspaceScope.folderWorkspaceId
-    )
-  }
-  return findFirstIndexedWorktree(selectWorktreesByRepo(state), entry) !== undefined
 }
 
 export function appendHistoryEntry(
@@ -281,62 +197,10 @@ export const createWorktreeNavHistorySlice: StateCreator<
 
   recordWorktreeVisit: (worktreeId) => set((s) => appendHistoryEntry(s, worktreeId)),
   recordViewVisit: (entry) => set((s) => appendHistoryEntry(s, entry)),
-  goBackWorktree: () => navigateToIndex(get, set, 'back'),
-  goForwardWorktree: () => navigateToIndex(get, set, 'forward')
+  goBackWorktree: () => {
+    navigateWorktreeHistory(get, set, 'back')
+  },
+  goForwardWorktree: () => {
+    navigateWorktreeHistory(get, set, 'forward')
+  }
 })
-
-function navigateToIndex(
-  get: () => AppState,
-  set: (partial: Partial<AppState>) => void,
-  direction: 'back' | 'forward'
-): void {
-  const state = get()
-  const atBound =
-    direction === 'back'
-      ? state.worktreeNavHistoryIndex <= 0
-      : state.worktreeNavHistoryIndex >= state.worktreeNavHistory.length - 1
-  if (atBound) {
-    return
-  }
-  const targetIndex =
-    direction === 'back'
-      ? findPrevLiveWorktreeHistoryIndex(state)
-      : findNextLiveWorktreeHistoryIndex(state)
-  if (targetIndex === null) {
-    return
-  }
-  const targetEntry = state.worktreeNavHistory[targetIndex]
-
-  // Why: capture-and-restore (not force false) so re-entrant navigation doesn't clobber the flag.
-  const prevNavigating = get().isNavigatingHistory
-  set({ isNavigatingHistory: true } as Partial<AppState>)
-  try {
-    if (isViewEntry(targetEntry)) {
-      if (!viewActivator) {
-        // Why: warn (not a silent no-op) so a page-entry chord isn't a broken-looking no-op.
-        console.warn(
-          `go${direction === 'back' ? 'Back' : 'Forward'}Worktree: view activator not registered`
-        )
-        return
-      }
-      // Why: use setActiveView (not open*Page) so replay doesn't mutate previousViewBefore* or fire page-open side effects.
-      viewActivator(targetEntry)
-      set({ worktreeNavHistoryIndex: targetIndex } as Partial<AppState>)
-    } else {
-      if (!activator) {
-        // Why: warn (not a silent no-op) so a missing activator is diagnosable.
-        console.warn(
-          `go${direction === 'back' ? 'Back' : 'Forward'}Worktree called before worktree activator was registered`
-        )
-        return
-      }
-      // Why: `false` is the activator's only failure signal — advance the index only on success.
-      const result = activator(targetEntry)
-      if (result !== false) {
-        set({ worktreeNavHistoryIndex: targetIndex } as Partial<AppState>)
-      }
-    }
-  } finally {
-    set({ isNavigatingHistory: prevNavigating } as Partial<AppState>)
-  }
-}

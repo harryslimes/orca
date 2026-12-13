@@ -45,6 +45,11 @@ function eventTitle(event: PluginEventName, t: Translate = translate): string {
         'auto.components.settings.PluginContributionActionEvents.tabChanged',
         'When the active tab changes'
       )
+    case 'navigation.changed':
+      return t(
+        'auto.components.settings.PluginContributionActionEvents.navigationChanged',
+        'When back/forward history changes'
+      )
   }
 }
 

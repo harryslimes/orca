@@ -266,6 +266,8 @@ export type PluginsApi = {
   /** `orca plugin open` / `shot`: main asks this window to show a plugin view. Desktop only. */
   onViewRequest?: (callback: (request: PluginViewRequest) => void) => () => void
   answerViewRequest?: (reply: PluginViewReply) => void
+  /** The window's back/forward history after it changed, for `navigation.changed`. Desktop only. */
+  publishNavigationHistory?: (history: unknown) => void
   /** A consented http(s) URL from a plugin Link or Markdown link click, for the link setting to route. */
   onOpenHttpLink?: (callback: (request: PluginOpenHttpLinkRequest) => void) => () => void
   /** What automatic updates last did. Older hosts reject the call; treat that as nothing. */

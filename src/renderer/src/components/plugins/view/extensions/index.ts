@@ -5,6 +5,7 @@ import { handlers as settingsPages } from './settings-pages'
 import { handlers as agentRespond } from './agent-respond'
 import { handlers as uiState } from './ui-state'
 import { handlers as projectOpen } from './project-open'
+import { handlers as navigation } from './navigation'
 import { PluginViewExtensionError, type PluginViewExtensionHandlers } from './types'
 
 const ALL_HANDLERS: PluginViewExtensionHandlers[] = [
@@ -13,7 +14,8 @@ const ALL_HANDLERS: PluginViewExtensionHandlers[] = [
   settingsPages,
   agentRespond,
   uiState,
-  projectOpen
+  projectOpen,
+  navigation
 ]
 
 export async function runPluginViewExtension(

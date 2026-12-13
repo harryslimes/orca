@@ -112,7 +112,7 @@ declare module 'orca' {
     /** The agents in the focused workspace, or in the one `workspaceId` names (rejected when no workspace has it): their terminal, title, agent kind, status, session and dispatched task. `agent.status.changed` reports each change after. `blocked` and `waiting` both mean the agent needs a person; which one appears depends on the agent. */
     "agents.list": { params: { workspaceId?: string } | undefined; result: { agents: { terminalId: string | null; title: string | null; agent: string | null; state: "working" | "blocked" | "waiting" | "done"; stateStartedAt: number; sessionId?: string | null; task?: { title: string } | null }[] } }
     /** Delivers a workspace, agent or editor event to this panel as `orca.on(event)`; needs the event's read capability, when it has one. The frame APIs call it for you. */
-    "events.subscribe": { params: { event: "workspace.created" | "workspace.removed" | "agent.status.changed" | "workspace.changed" | "editor.typography.changed" | "tab.changed" }; result: { ok: true } }
+    "events.subscribe": { params: { event: "workspace.created" | "workspace.removed" | "agent.status.changed" | "workspace.changed" | "editor.typography.changed" | "tab.changed" | "navigation.changed" }; result: { ok: true } }
     /** The font family, size, weight, line height, ligatures, word wrap and minimap Orca's file editor uses now, editor zoom included. `editor.typography.changed` reports each change after. */
     "editor.readTypography": { params: Record<string, never> | undefined; result: { fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean } }
     /** Lists the tabs of a workspace (every kind, in tab-bar order, by group) with the labels the tab bar shows, and which one is active. Pass `workspaceId` to read a workspace that is not focused. */
@@ -123,6 +123,12 @@ declare module 'orca' {
     "ui.readState": { params: Record<string, never> | undefined; result: { view: string; leftSidebarOpen: boolean; rightSidebarOpen: boolean; rightSidebarTab: string | null; floatingWorkspaceMaximized: boolean | null; settingsPage: string | null } }
     /** The Orca app version, the version plugins are gated against, the host API major and minor this Orca implements, the platform, and whether this is the desktop app or a headless server. */
     "app.info": { params: Record<string, never> | undefined; result: { version: string; hostVersion: string; hostApi: { major: number; minor: number }; platform: "darwin" | "linux" | "win32"; surface: "desktop" | "server" } }
+    /** Goes back in the window's history as the titlebar Back arrow does, `steps` times (default 1), skipping entries whose workspace is gone; when Settings is shown, the first step closes it. Returns how many steps it took and the history after. Desktop app only. */
+    "navigation.back": { params: { steps?: number } | undefined; result: { moved: number; history: { entries: JsonValue[]; index: number; canGoBack: boolean; canGoForward: boolean } } }
+    /** Goes forward in the window's history as the titlebar Forward arrow does, `steps` times (default 1). Returns how many steps it took and the history after. Desktop app only. */
+    "navigation.forward": { params: { steps?: number } | undefined; result: { moved: number; history: { entries: JsonValue[]; index: number; canGoBack: boolean; canGoForward: boolean } } }
+    /** The window's back/forward history: every entry (a workspace, or a page such as Tasks or Automations) with its label, the current index, and whether going back or forward would move. Workspaces, tasks and the Tasks, Automations, Artifacts and Skills pages are entries, as clicks record them; tabs and Settings are not. */
+    "navigation.history": { params: Record<string, never> | undefined; result: { entries: JsonValue[]; index: number; canGoBack: boolean; canGoForward: boolean } }
   }
   /** Workspace and agent events `on(event)` delivers, with the read capability of their domain. */
   export type PluginEvents = {
@@ -138,6 +144,8 @@ declare module 'orca' {
     "editor.typography.changed": { fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean }
     /** The active tab of the focused workspace changed, within one workspace too (a click on another tab, or a switch of workspace); `workspaceId` is the id `workspace.list` gives it and `activeTabId` is what `tabs.list` names active, null when none. Needs `workspace:read`. */
     "tab.changed": { workspaceId: string; activeTabId: string | null }
+    /** The window's back/forward history changed: an entry was added, or Back, Forward or a plugin moved through it, or Settings opened or closed over it; the payload is what `navigation.history` now answers. Needs `workspace:read`. */
+    "navigation.changed": { entries: JsonValue[]; index: number; canGoBack: boolean; canGoForward: boolean }
   }
   // </generated>
   export type HostMethod = keyof HostMethods

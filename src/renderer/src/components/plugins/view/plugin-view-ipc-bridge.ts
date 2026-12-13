@@ -1,3 +1,5 @@
+import { publishPluginNavigationHistory } from './plugin-navigation-publisher'
+
 /** `orca plugin open` / `shot`: main asks this window to show a plugin view and answers it. */
 export function registerPluginViewIpcBridge(unsubs: (() => void)[]): void {
   const plugins = window.api?.plugins
@@ -20,4 +22,7 @@ export function registerPluginViewIpcBridge(unsubs: (() => void)[]): void {
         )
     })
   )
+  if (plugins.publishNavigationHistory) {
+    unsubs.push(publishPluginNavigationHistory(plugins.publishNavigationHistory))
+  }
 }

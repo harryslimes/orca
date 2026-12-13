@@ -16396,7 +16396,8 @@
           "detail": "Background code runs",
           "workspaceChanged": "When you switch workspace or its terminals change",
           "editorTypographyChanged": "When the editor font or zoom changes",
-          "tabChanged": "When the active tab changes"
+          "tabChanged": "When the active tab changes",
+          "navigationChanged": "When back/forward history changes"
         },
         "pluginInstallAction": {
           "installed": "{{value0}} installed",

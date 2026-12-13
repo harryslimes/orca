@@ -13,8 +13,7 @@ export const handlers: PluginViewExtensionHandlers = {
       floatingWorkspaceMaximized: state.floatingWorkspaceEnabledForWindow
         ? readPersistedFloatingTerminalPanelViewState()?.maximized === true
         : null,
-      settingsPage:
-        state.activeView === 'settings' ? (state.settingsNavigationTarget?.pane ?? null) : null
+      settingsPage: state.activeView === 'settings' ? state.settingsActiveSectionId : null
     }
   }
 }

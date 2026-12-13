@@ -20,6 +20,9 @@ export type UISliceContextual = {
   settingsNavigationTarget: SettingsNavigationTarget | null
   openSettingsTarget: (target: NonNullable<UISliceContextual['settingsNavigationTarget']>) => void
   clearSettingsTarget: () => void
+  /** Section the Settings page shows; mirrored from its local state so readers outside Settings can see it. */
+  settingsActiveSectionId: string | null
+  setSettingsActiveSectionId: (sectionId: string | null) => void
   /** Entry keys retain last-pick order so regrouping resolves aliases. Renderer-only; never persisted. */
   settingsProjectHostSelection: Record<string, ExecutionHostId>
   settingsProjectSetupSelection: Record<string, string>

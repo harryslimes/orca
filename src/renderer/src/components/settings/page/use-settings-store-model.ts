@@ -51,6 +51,7 @@ import {
   projectRemovalTargets
 } from '@/components/sidebar/workspace-actions/deletion/removal-unsaved-files'
 import { appStoreActions } from '@/store/actions'
+import { useSettingsActiveSection } from './use-settings-active-section'
 
 export function useSettingsStoreModel() {
   const hookSettingsGroups = useSupportedGroupHookSettings()
@@ -164,7 +165,7 @@ export function useSettingsStoreModel() {
     () => fontSuggestions.filter((font) => font !== DEFAULT_APP_FONT_FAMILY),
     [fontSuggestions]
   )
-  const [activeSectionId, setActiveSectionId] = useState('general')
+  const [activeSectionId, setActiveSectionId] = useSettingsActiveSection()
   const [generalSubPage, setGeneralSubPage] = useState<GeneralSubPage | null>(null)
   const [mcpServerSubPage, setMcpServerSubPage] = useState<McpServerSubPage | null>(null)
   const [projectSubPage, setProjectSubPage] = useState<ProjectSettingsSubpage | null>(null)

@@ -61,6 +61,7 @@ Methods whose capability is `none` need no capability but still need the plugin 
 | [`settings.open`](#settingsopen) | `workspace:write` | worker | yes | 1.11 | Opens Orca's Settings on a page `settings.pages` lists, or on its default page; the page must exist. Desktop app only. |
 | [`commands.list`](#commandslist) | none | worker | no | 1.11 | Lists Orca's built-in palette actions and every enabled plugin's worker commands, by palette title; `callable` marks a plugin command another plugin may run with `commands.execute` `args`. |
 | [`commands.execute`](#commandsexecute) | `workspace:write` | worker | yes | 1.11 | Runs a palette command: one of Orca's built-in actions (never a plugin's replacement of it), or another plugin's command as `plugin:<pluginKey>/<commandId>`. `args` and the returned result are allowed only for a plugin command its manifest marks `callableByPlugins`; a plugin can't run its own command this way. |
+| [`plugin.openPanel`](#pluginopenpanel) | `workspace:write` | worker | yes | 1.11 | Shows one of an enabled plugin's panels in Orca's right sidebar, by its plugin key and panel id. Fails when no enabled plugin contributes that panel, or when Orca has no window. |
 | [`project.open`](#projectopen) | `workspace:write` | worker | yes | 1.11 | Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. |
 
 ### `workspace.readContext`
@@ -453,6 +454,14 @@ Runs a palette command: one of Orca's built-in actions (never a plugin's replace
 
 ```ts
 (params: { command: string; args?: JSON }) => { result: JSON | null }
+```
+
+### `plugin.openPanel`
+
+Shows one of an enabled plugin's panels in Orca's right sidebar, by its plugin key and panel id. Fails when no enabled plugin contributes that panel, or when Orca has no window.
+
+```ts
+(params: { pluginKey: string; panelId: string }) => { opened: true }
 ```
 
 ### `project.open`

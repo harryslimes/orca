@@ -132,6 +132,8 @@ declare module 'orca/host' {
     "commands.list": { params: Record<string, never> | undefined; result: { commands: { id: string; title: string; source: "orca" | "plugin"; pluginKey: string | null; callable: boolean }[] }; surfaces: "worker" }
     /** Runs a palette command: one of Orca's built-in actions (never a plugin's replacement of it), or another plugin's command as `plugin:<pluginKey>/<commandId>`. `args` and the returned result are allowed only for a plugin command its manifest marks `callableByPlugins`; a plugin can't run its own command this way. Since host API 1.11. */
     "commands.execute": { params: { command: string; args?: JsonValue }; result: { result: JsonValue | null }; surfaces: "worker" }
+    /** Shows one of an enabled plugin's panels in Orca's right sidebar, by its plugin key and panel id. Fails when no enabled plugin contributes that panel, or when Orca has no window. Since host API 1.11. */
+    "plugin.openPanel": { params: { pluginKey: string; panelId: string }; result: { opened: true }; surfaces: "worker" }
     /** Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. Since host API 1.11. */
     "project.open": { params: { projectId: string }; result: { opened: true; workspaceId: string }; surfaces: "worker" }
   }

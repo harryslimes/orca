@@ -134,6 +134,10 @@ declare module 'orca/host' {
     "commands.execute": { params: { command: string; args?: JsonValue }; result: { result: JsonValue | null }; surfaces: "worker" }
     /** Shows one of an enabled plugin's panels in Orca's right sidebar, by its plugin key and panel id. Fails when no enabled plugin contributes that panel, or when Orca has no window. Since host API 1.11. */
     "plugin.openPanel": { params: { pluginKey: string; panelId: string }; result: { opened: true }; surfaces: "worker" }
+    /** The approval or question the agent in this Orca chat is waiting on, with the options it offers and whether it takes a typed answer; `pending` is null when nothing waits. Get `orcaSessionId` from `orca agent list`. Only the chat's own prompt is read: a prompt in a chat on a paired server is read only when this desktop shows that chat. Since host API 1.11. */
+    "agent.pendingPrompt": { params: { orcaSessionId: string }; result: { pending: { promptId: string; kind: "approval" | "question"; title: string; options: { id: string; label: string }[]; allowsText: boolean } | null }; surfaces: "worker" }
+    /** Answers the approval or question `agent.pendingPrompt` named, with one of its option ids or with `text` when it allows a typed answer, as the chat's own buttons would. Refused with `conflict` when the prompt is no longer waiting, for example when it was already answered. Since host API 1.11. */
+    "agent.respond": { params: { orcaSessionId: string; promptId: string; optionId?: string; text?: string }; result: { answered: true }; surfaces: "worker" }
     /** Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. Since host API 1.11. */
     "project.open": { params: { projectId: string }; result: { opened: true; workspaceId: string }; surfaces: "worker" }
   }

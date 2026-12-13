@@ -62,6 +62,8 @@ Methods whose capability is `none` need no capability but still need the plugin 
 | [`commands.list`](#commandslist) | none | worker | no | 1.11 | Lists Orca's built-in palette actions and every enabled plugin's worker commands, by palette title; `callable` marks a plugin command another plugin may run with `commands.execute` `args`. |
 | [`commands.execute`](#commandsexecute) | `workspace:write` | worker | yes | 1.11 | Runs a palette command: one of Orca's built-in actions (never a plugin's replacement of it), or another plugin's command as `plugin:<pluginKey>/<commandId>`. `args` and the returned result are allowed only for a plugin command its manifest marks `callableByPlugins`; a plugin can't run its own command this way. |
 | [`plugin.openPanel`](#pluginopenpanel) | `workspace:write` | worker | yes | 1.11 | Shows one of an enabled plugin's panels in Orca's right sidebar, by its plugin key and panel id. Fails when no enabled plugin contributes that panel, or when Orca has no window. |
+| [`agent.pendingPrompt`](#agentpendingprompt) | `agent:read` | worker | no | 1.11 | The approval or question the agent in this Orca chat is waiting on, with the options it offers and whether it takes a typed answer; `pending` is null when nothing waits. Get `orcaSessionId` from `orca agent list`. Only the chat's own prompt is read: a prompt in a chat on a paired server is read only when this desktop shows that chat. |
+| [`agent.respond`](#agentrespond) | `agent:launch` | worker | yes | 1.11 | Answers the approval or question `agent.pendingPrompt` named, with one of its option ids or with `text` when it allows a typed answer, as the chat's own buttons would. Refused with `conflict` when the prompt is no longer waiting, for example when it was already answered. |
 | [`project.open`](#projectopen) | `workspace:write` | worker | yes | 1.11 | Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. |
 
 ### `workspace.readContext`
@@ -462,6 +464,22 @@ Shows one of an enabled plugin's panels in Orca's right sidebar, by its plugin k
 
 ```ts
 (params: { pluginKey: string; panelId: string }) => { opened: true }
+```
+
+### `agent.pendingPrompt`
+
+The approval or question the agent in this Orca chat is waiting on, with the options it offers and whether it takes a typed answer; `pending` is null when nothing waits. Get `orcaSessionId` from `orca agent list`. Only the chat's own prompt is read: a prompt in a chat on a paired server is read only when this desktop shows that chat.
+
+```ts
+(params: { orcaSessionId: string }) => { pending: { promptId: string; kind: "approval" | "question"; title: string; options: { id: string; label: string }[]; allowsText: boolean } | null }
+```
+
+### `agent.respond`
+
+Answers the approval or question `agent.pendingPrompt` named, with one of its option ids or with `text` when it allows a typed answer, as the chat's own buttons would. Refused with `conflict` when the prompt is no longer waiting, for example when it was already answered.
+
+```ts
+(params: { orcaSessionId: string; promptId: string; optionId?: string; text?: string }) => { answered: true }
 ```
 
 ### `project.open`

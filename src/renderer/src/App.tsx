@@ -19,7 +19,6 @@ import { AppBackgroundServices } from './app-shell/AppBackgroundServices'
 import { AppRootSurfaces } from './app-shell/AppRootSurfaces'
 import { AppWorkspaceShell } from './app-shell/AppWorkspaceShell'
 import { WindowControls } from './app-shell/chrome/WindowControls'
-import { DevBadgeMount } from './app-shell/chrome/DevBadge'
 import { TitleBarOverlaySync } from './app-shell/chrome/TitleBarOverlaySync'
 import {
   MAC_TRAFFIC_LIGHTS_WIDTH,
@@ -172,7 +171,6 @@ function App(): React.JSX.Element {
                   onboardingGate={onboardingGate}
                 />
                 {desktop && <BrowserWebAuthnAccountDialog />}
-                <DevBadgeMount />
                 {desktop && <BrowserExtensionInstallDialog />}
               </LinkRoutingPreferenceDialogProvider>
             </ConfirmationDialogProvider>

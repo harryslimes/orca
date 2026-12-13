@@ -13,6 +13,8 @@ import type { AppShortcutState } from './app-command-handlers'
 import { isFloatingWorkspacePanelFocused } from '@/components/floating-terminal/workspace/floating-workspace-terminal-actions'
 import { togglePaneMaximize } from '../workspace/layout/pane-maximize'
 import { createRailViewCommandEntries } from './rail-view-command-entries'
+import { createSidebarPanelCommandEntries } from './sidebar-panel-command-entries'
+import { createWorkspaceAndAppCommandEntries } from './workspace-and-app-command-entries'
 
 type Claim = (actionId: KeybindingActionId, run: () => void) => boolean
 
@@ -36,7 +38,9 @@ const TAB_COMMANDS = [
 export function createTabAndViewCommandEntries(
   state: Pick<
     AppShortcutState,
+    | 'activeView'
     | 'activeWorktreeId'
+    | 'creationLayoutActive'
     | 'floatingTerminalOpen'
     | 'setFloatingTerminalOpen'
     | 'workspaceChromeActive'
@@ -120,6 +124,8 @@ export function createTabAndViewCommandEntries(
         )
       }
     ],
-    ...createRailViewCommandEntries(claim)
+    ...createRailViewCommandEntries(claim),
+    ...createSidebarPanelCommandEntries(state, claim),
+    ...createWorkspaceAndAppCommandEntries(claim)
   ]
 }

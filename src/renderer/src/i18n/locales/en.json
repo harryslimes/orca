@@ -29304,7 +29304,20 @@
       "viewArtifacts": "Open artifacts",
       "viewSkills": "Open skills",
       "viewMobile": "Open mobile",
-      "viewSpace": "Open space"
+      "viewSpace": "Open space",
+      "sidebarPanelVault": "Open agents in right sidebar",
+      "sidebarPanelWorkspaces": "Open attached worktrees in right sidebar",
+      "sidebarPanelPrChecks": "Open PR checks in right sidebar",
+      "sidebarPanelBotActivity": "Open bot activity in right sidebar",
+      "sidebarPanelBotAutomations": "Open bot automations in right sidebar",
+      "sidebarPanelBotConnectors": "Open connectors in right sidebar",
+      "sidebarPanelBotChats": "Open chats in right sidebar",
+      "sidebarPanelBotPeople": "Open people in right sidebar",
+      "viewAutomationsRuns": "Open automation runs",
+      "workspaceCleanupReview": "Review workspaces for cleanup",
+      "sidebarProjectsCollapseAll": "Collapse all projects",
+      "sidebarProjectsExpandAll": "Expand all projects",
+      "appCheckForUpdates": "Check for updates"
     },
     "group": {
       "global": "Global",

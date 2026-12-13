@@ -71,7 +71,24 @@ const PLUGIN_HOST_API_1_11_RUNNABLE_ACTION_IDS = [
   'view.artifacts',
   'view.skills',
   'view.mobile',
-  'view.space'
+  'view.space',
+  'zoom.in',
+  'zoom.out',
+  'zoom.reset',
+  'app.forceReload',
+  'view.automationsRuns',
+  'workspaceCleanup.review',
+  'sidebar.projects.collapseAll',
+  'sidebar.projects.expandAll',
+  'app.checkForUpdates',
+  'sidebar.panel.vault',
+  'sidebar.panel.workspaces',
+  'sidebar.panel.prChecks',
+  'sidebar.panel.botActivity',
+  'sidebar.panel.botAutomations',
+  'sidebar.panel.botConnectors',
+  'sidebar.panel.botChats',
+  'sidebar.panel.botPeople'
 ] as const satisfies readonly KeybindingActionId[]
 
 export const PLUGIN_RUNNABLE_ACTION_IDS = [
@@ -110,7 +127,24 @@ export const PLUGIN_RUNNABLE_ACTION_SINCE: Record<PluginRunnableActionId, string
   'view.artifacts': PLUGIN_HOST_API_1_11_SINCE,
   'view.skills': PLUGIN_HOST_API_1_11_SINCE,
   'view.mobile': PLUGIN_HOST_API_1_11_SINCE,
-  'view.space': PLUGIN_HOST_API_1_11_SINCE
+  'view.space': PLUGIN_HOST_API_1_11_SINCE,
+  'zoom.in': PLUGIN_HOST_API_1_11_SINCE,
+  'zoom.out': PLUGIN_HOST_API_1_11_SINCE,
+  'zoom.reset': PLUGIN_HOST_API_1_11_SINCE,
+  'app.forceReload': PLUGIN_HOST_API_1_11_SINCE,
+  'view.automationsRuns': PLUGIN_HOST_API_1_11_SINCE,
+  'workspaceCleanup.review': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.projects.collapseAll': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.projects.expandAll': PLUGIN_HOST_API_1_11_SINCE,
+  'app.checkForUpdates': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.panel.vault': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.panel.workspaces': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.panel.prChecks': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.panel.botActivity': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.panel.botAutomations': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.panel.botConnectors': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.panel.botChats': PLUGIN_HOST_API_1_11_SINCE,
+  'sidebar.panel.botPeople': PLUGIN_HOST_API_1_11_SINCE
 }
 
 const PLUGIN_COMMAND_ALIAS_ACTION_ID_SET = new Set<string>(PLUGIN_COMMAND_ALIAS_ACTION_IDS)

@@ -56,6 +56,8 @@ export type UiWindowApi = {
   writeSelectionClipboardText: (text: string) => Promise<void>
   writeClipboardImage: (dataUrl: string) => Promise<void>
   performNativePaste: (options?: { mode?: 'paste' | 'paste-and-match-style' }) => void
+  /** Reloads this window the way View > Force Reload does; desktop only. */
+  requestForceReload: () => void
   /** Reports native action dispatch, not clipboard delivery. */
   performNativeSelectionAction: (action: 'copy' | 'select-all') => Promise<boolean>
   writeClipboardFile: (

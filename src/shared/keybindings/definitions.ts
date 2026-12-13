@@ -12,6 +12,7 @@ import type {
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import { KEYBINDING_DEFINITION_CORE_1 } from './definitions-core-1'
 import { KEYBINDING_DEFINITION_VIEW_RAIL } from './definitions-view-rail'
+import { KEYBINDING_DEFINITION_MORE_ACTIONS } from './definitions-more-actions'
 import { KEYBINDING_DEFINITION_CORE_2 } from './definitions-core-2'
 import { KEYBINDING_DEFINITION_CORE_3 } from './definitions-core-3'
 import { KEYBINDING_DEFINITION_CORE_4 } from './definitions-core-4'
@@ -45,6 +46,7 @@ export const KEYBINDING_DEFINITIONS: readonly KeybindingDefinition[] = [
   ...KEYBINDING_DEFINITION_CORE_3,
   ...KEYBINDING_DEFINITION_CORE_4,
   ...KEYBINDING_DEFINITION_VIEW_RAIL,
+  ...KEYBINDING_DEFINITION_MORE_ACTIONS,
   ...buildAgentTabKeybindingDefinitions()
 ]
 

@@ -12,7 +12,7 @@ import { useProjectsCollapseShortcut } from './use-projects-collapse-shortcut'
 function CollapseControl() {
   const [collapsed, setCollapsed] = useState(false)
   const toggle = () => setCollapsed((value) => !value)
-  useProjectsCollapseShortcut(true, toggle)
+  useProjectsCollapseShortcut(true, toggle, false)
   return <ProjectsCollapseAllButton allCollapsed={collapsed} onToggle={toggle} />
 }
 

@@ -21,6 +21,7 @@ import { TabWorkspaceLayoutMenuSection } from '../pane-actions/TabWorkspaceLayou
 import { CopyTabIdMenuItem } from '../pane-actions/CopyTabIdMenuItem'
 import { isVirtualEditorFile } from '@/store/slices/editor/tabs/editor-tab-content-type'
 import { CloseSplitPaneMenuItem } from '../pane-actions/CloseSplitPaneMenuItem'
+import { PaneMaximizeMenuItem } from '../pane-actions/PaneMaximizeMenuItem'
 
 type EditorFileTabContextMenuProps = {
   file: OpenFile & { tabId?: string }
@@ -110,6 +111,12 @@ export function EditorFileTabContextMenu({
         groupId={groupId}
         trailingSeparator
       />
+      <PaneMaximizeMenuItem
+        worktreeId={file.worktreeId}
+        groupId={groupId}
+        onActivate={onActivate}
+      />
+      <ContextMenuSeparator />
       <ContextMenuItem
         disabled={!canRename || isRenaming}
         onSelect={() => {

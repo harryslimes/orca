@@ -29,6 +29,15 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     defaultBindings: platformBindings(['Mod+Shift+Enter'])
   },
   {
+    id: 'pane.toggleMaximize',
+    title: 'Maximize / restore active pane',
+    group: 'Panes',
+    scope: 'global',
+    allowInTerminal: true,
+    searchKeywords: ['shortcut', 'pane', 'maximize', 'restore', 'zoom', 'expand', 'split'],
+    defaultBindings: platformBindings(['Mod+Alt+Enter'])
+  },
+  {
     id: 'terminal.setTitle',
     title: 'Set Title…',
     group: 'Terminal Panes',

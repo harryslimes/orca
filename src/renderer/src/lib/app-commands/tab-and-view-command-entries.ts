@@ -11,6 +11,7 @@ import { runAfterEditorFramesFlush } from '../../components/editor/save/flush/ed
 import { useAppStore } from '../../store/index'
 import type { AppShortcutState } from './app-command-handlers'
 import { isFloatingWorkspacePanelFocused } from '@/components/floating-terminal/workspace/floating-workspace-terminal-actions'
+import { togglePaneMaximize } from '../workspace/layout/pane-maximize'
 
 type Claim = (actionId: KeybindingActionId, run: () => void) => boolean
 
@@ -34,11 +35,14 @@ const TAB_COMMANDS = [
 export function createTabAndViewCommandEntries(
   state: Pick<
     AppShortcutState,
-    'activeWorktreeId' | 'floatingTerminalOpen' | 'setFloatingTerminalOpen'
+    | 'activeWorktreeId'
+    | 'floatingTerminalOpen'
+    | 'setFloatingTerminalOpen'
+    | 'workspaceChromeActive'
   >,
   claim: Claim
 ): [KeybindingActionId, () => boolean][] {
-  const { activeWorktreeId, floatingTerminalOpen } = state
+  const { activeWorktreeId, floatingTerminalOpen, workspaceChromeActive } = state
   return [
     ...TAB_COMMANDS.map(([actionId, command]): [KeybindingActionId, () => boolean] => [
       actionId,
@@ -96,6 +100,23 @@ export function createTabAndViewCommandEntries(
             appState.setEditorViewMode(file.id, nextMode)
           )
         })
+      }
+    ],
+    [
+      'pane.toggleMaximize',
+      () => {
+        const tabs = useAppStore.getState()
+        const layout = activeWorktreeId ? tabs.layoutByWorktree[activeWorktreeId] : undefined
+        if (!workspaceChromeActive || !activeWorktreeId || !layout) {
+          return false
+        }
+        return claim('pane.toggleMaximize', () =>
+          togglePaneMaximize(
+            activeWorktreeId,
+            tabs.activeGroupIdByWorktree[activeWorktreeId],
+            layout
+          )
+        )
       }
     ]
   ]

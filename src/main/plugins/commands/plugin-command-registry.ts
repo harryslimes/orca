@@ -29,6 +29,7 @@ export type PluginCommandRegistration = {
   keybindings: PluginCommandKeybinding[]
   /** The built-in action this worker command runs in place of. */
   replaces?: PluginCommandAliasActionId
+  callableByPlugins: boolean
 }
 
 type CommandOwner = {
@@ -181,6 +182,7 @@ function registrationsForManifest(
         ? { type: 'worker' as const }
         : { type: 'built-in' as const, action: command.action as PluginCommandAliasActionId },
     keybindings: keybindingsForCommand(command, bindingsByCommand.get(command.id) ?? []),
+    callableByPlugins: command.callableByPlugins === true,
     ...(command.replaces !== undefined && isPluginCommandAliasActionId(command.replaces)
       ? { replaces: command.replaces }
       : {})

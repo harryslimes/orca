@@ -12,6 +12,7 @@ import {
   PLUGIN_SCHEMA_SINCE_V1
 } from '../manifest/plugin-schema-field-docs'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import { PLUGIN_HOST_API_1_11_SINCE } from '../workers/plugin-host-api-1-11'
 
 export const PLUGIN_COMMAND_LIMIT = 256
 /** First release that reads `commands[].replaces`. */
@@ -61,6 +62,15 @@ export const pluginCommandContributionSchema = z
       enum: [...PLUGIN_COMMAND_ALIAS_ACTION_IDS],
       [PLUGIN_ENUM_SINCE_KEY]: PLUGIN_COMMAND_ACTION_SINCE
     }),
+    callableByPlugins: z
+      .boolean()
+      .optional()
+      .meta(
+        pluginFieldDoc(
+          'Lets other plugins run this command with `commands.execute`, passing `args` and getting its result. Off by default.',
+          PLUGIN_HOST_API_1_11_SINCE
+        )
+      ),
     replaces: pluginCommandIdSchema.optional().meta({
       ...pluginFieldDoc(
         'Built-in Orca action this worker command runs in place of, from its shortcut, the palette or a menu. To also run Orca’s own, the command calls `commands.run` with the action (`workspace:write`); that never reaches a replacement. If the worker fails or takes over 2 s, Orca runs its own. The person sees it before approving and can turn it off in Settings; when two plugins replace one action, the one installed first does.',

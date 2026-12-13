@@ -740,6 +740,11 @@
           "maxLength": 256,
           "pattern": "^[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*$"
         },
+        "callableByPlugins": {
+          "description": "Lets other plugins run this command with `commands.execute`, passing `args` and getting its result. Off by default.",
+          "x-orca-since": "1.4.310",
+          "type": "boolean"
+        },
         "replaces": {
           "description": "Built-in Orca action this worker command runs in place of, from its shortcut, the palette or a menu. To also run Orca’s own, the command calls `commands.run` with the action (`workspace:write`); that never reaches a replacement. If the worker fails or takes over 2 s, Orca runs its own. The person sees it before approving and can turn it off in Settings; when two plugins replace one action, the one installed first does.",
           "x-orca-since": "1.4.248",

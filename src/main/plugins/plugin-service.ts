@@ -43,7 +43,12 @@ import type { PluginServiceOptions } from './plugin-service-options'
 import type { PluginChangeEvent } from '../../shared/plugins/events/plugin-change-event'
 import { waitForPluginRefreshSettlement } from './activation/plugin-refresh-settlement'
 import { PluginReconciledRevisions } from './activation/plugin-reconciled-revisions'
+import { pluginActivationError } from './activation/plugin-service-activation-error'
 import { invokePluginWorkerCommand } from './commands/plugin-command-invocation'
+import {
+  connectPluginCommandCatalog,
+  disconnectPluginCommandCatalog
+} from './commands/plugin-command-catalog-sink'
 import { deliverPluginEvent, pluginWorkersWantEvent } from './events/plugin-event-delivery'
 import type { PluginEventDeliveryContext } from './events/plugin-event-delivery'
 import { PluginInstallationState } from './installation/plugin-installation-state'
@@ -73,6 +78,7 @@ export class PluginService {
   constructor(options: PluginServiceOptions) {
     this.options = options
     this.contentPacks = createPluginContentPacks(this.contentVerifier, options)
+    connectPluginCommandCatalog(this.contentPacks.commands, this.invokeCommand.bind(this))
     this.reconciled = new PluginReconciledRevisions(this.contentPacks, options)
     this.audit = new PluginAuditLog(getPluginsDataDir(options.userDataPath))
     const resolveApproved = (pluginKey: string, allowRefreshPause = false) =>
@@ -260,11 +266,7 @@ export class PluginService {
   }
 
   activationError(pluginKey: string): string | null {
-    return (
-      pluginPolicyBlockError(this.options, pluginKey) ??
-      this.contentPacks.error(pluginKey) ??
-      this.workerController.activationError(pluginKey)
-    )
+    return pluginActivationError(this.options, this.contentPacks, this.workerController, pluginKey)
   }
 
   /** Null uniformly denies unapproved or departing plugins without exposing why. */
@@ -333,6 +335,7 @@ export class PluginService {
 
   async dispose(): Promise<void> {
     this.disposed = true
+    disconnectPluginCommandCatalog()
     this.housekeeping.dispose()
     this.panels.dispose()
     this.panelBridge.dispose()

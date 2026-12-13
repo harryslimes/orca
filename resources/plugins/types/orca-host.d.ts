@@ -128,6 +128,10 @@ declare module 'orca/host' {
     "settings.pages": { params: Record<string, never> | undefined; result: { pages: { id: string; title: string; group: string | null; keywords: string[] }[] }; surfaces: "worker" }
     /** Opens Orca's Settings on a page `settings.pages` lists, or on its default page; the page must exist. Desktop app only. Since host API 1.11. */
     "settings.open": { params: { page?: string } | undefined; result: { opened: true; page: string }; surfaces: "worker" }
+    /** Lists Orca's built-in palette actions and every enabled plugin's worker commands, by palette title; `callable` marks a plugin command another plugin may run with `commands.execute` `args`. Since host API 1.11. */
+    "commands.list": { params: Record<string, never> | undefined; result: { commands: { id: string; title: string; source: "orca" | "plugin"; pluginKey: string | null; callable: boolean }[] }; surfaces: "worker" }
+    /** Runs a palette command: one of Orca's built-in actions (never a plugin's replacement of it), or another plugin's command as `plugin:<pluginKey>/<commandId>`. `args` and the returned result are allowed only for a plugin command its manifest marks `callableByPlugins`; a plugin can't run its own command this way. Since host API 1.11. */
+    "commands.execute": { params: { command: string; args?: JsonValue }; result: { result: JsonValue | null }; surfaces: "worker" }
     /** Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. Since host API 1.11. */
     "project.open": { params: { projectId: string }; result: { opened: true; workspaceId: string }; surfaces: "worker" }
   }

@@ -59,6 +59,8 @@ Methods whose capability is `none` need no capability but still need the plugin 
 | [`tabs.activate`](#tabsactivate) | `workspace:write` | worker, panel, editor | yes | 1.11 | Selects a tab, switching to its workspace first if needed, as a click on it does; desktop app only. |
 | [`settings.pages`](#settingspages) | none | worker | no | 1.11 | Settings' pages as its sidebar shows them, with the plugin's own section for each plugin that has settings: id, title, group and search keywords. Pages hidden in this profile are left out. |
 | [`settings.open`](#settingsopen) | `workspace:write` | worker | yes | 1.11 | Opens Orca's Settings on a page `settings.pages` lists, or on its default page; the page must exist. Desktop app only. |
+| [`commands.list`](#commandslist) | none | worker | no | 1.11 | Lists Orca's built-in palette actions and every enabled plugin's worker commands, by palette title; `callable` marks a plugin command another plugin may run with `commands.execute` `args`. |
+| [`commands.execute`](#commandsexecute) | `workspace:write` | worker | yes | 1.11 | Runs a palette command: one of Orca's built-in actions (never a plugin's replacement of it), or another plugin's command as `plugin:<pluginKey>/<commandId>`. `args` and the returned result are allowed only for a plugin command its manifest marks `callableByPlugins`; a plugin can't run its own command this way. |
 | [`project.open`](#projectopen) | `workspace:write` | worker | yes | 1.11 | Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. |
 
 ### `workspace.readContext`
@@ -435,6 +437,22 @@ Opens Orca's Settings on a page `settings.pages` lists, or on its default page; 
 
 ```ts
 (params?: { page?: string }) => { opened: true; page: string }
+```
+
+### `commands.list`
+
+Lists Orca's built-in palette actions and every enabled plugin's worker commands, by palette title; `callable` marks a plugin command another plugin may run with `commands.execute` `args`.
+
+```ts
+(params?: {}) => { commands: { id: string; title: string; source: "orca" | "plugin"; pluginKey: string | null; callable: boolean }[] }
+```
+
+### `commands.execute`
+
+Runs a palette command: one of Orca's built-in actions (never a plugin's replacement of it), or another plugin's command as `plugin:<pluginKey>/<commandId>`. `args` and the returned result are allowed only for a plugin command its manifest marks `callableByPlugins`; a plugin can't run its own command this way.
+
+```ts
+(params: { command: string; args?: JSON }) => { result: JSON | null }
 ```
 
 ### `project.open`

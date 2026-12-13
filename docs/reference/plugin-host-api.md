@@ -64,6 +64,7 @@ Methods whose capability is `none` need no capability but still need the plugin 
 | [`plugin.openPanel`](#pluginopenpanel) | `workspace:write` | worker | yes | 1.11 | Shows one of an enabled plugin's panels in Orca's right sidebar, by its plugin key and panel id. Fails when no enabled plugin contributes that panel, or when Orca has no window. |
 | [`agent.pendingPrompt`](#agentpendingprompt) | `agent:read` | worker | no | 1.11 | The approval or question the agent in this Orca chat is waiting on, with the options it offers and whether it takes a typed answer; `pending` is null when nothing waits. Get `orcaSessionId` from `orca agent list`. Only the chat's own prompt is read: a prompt in a chat on a paired server is read only when this desktop shows that chat. |
 | [`agent.respond`](#agentrespond) | `agent:launch` | worker | yes | 1.11 | Answers the approval or question `agent.pendingPrompt` named, with one of its option ids or with `text` when it allows a typed answer, as the chat's own buttons would. Refused with `conflict` when the prompt is no longer waiting, for example when it was already answered. |
+| [`ui.readState`](#uireadstate) | none | worker, panel | no | 1.11 | The top-level view, whether the left and right sidebars are open, the right sidebar tab, whether the floating workspace is maximized, and the Settings page shown. Read-only; a plugin uses it to skip an action that is already done, such as opening a panel that is open. |
 | [`project.open`](#projectopen) | `workspace:write` | worker | yes | 1.11 | Opens a project's most recently used workspace in Orca's window, wherever it lives (a paired Orca server's included), as a sidebar click does. |
 
 ### `workspace.readContext`
@@ -480,6 +481,14 @@ Answers the approval or question `agent.pendingPrompt` named, with one of its op
 
 ```ts
 (params: { orcaSessionId: string; promptId: string; optionId?: string; text?: string }) => { answered: true }
+```
+
+### `ui.readState`
+
+The top-level view, whether the left and right sidebars are open, the right sidebar tab, whether the floating workspace is maximized, and the Settings page shown. Read-only; a plugin uses it to skip an action that is already done, such as opening a panel that is open.
+
+```ts
+(params?: {}) => { view: string; leftSidebarOpen: boolean; rightSidebarOpen: boolean; rightSidebarTab: string | null; floatingWorkspaceMaximized: boolean | null; settingsPage: string | null }
 ```
 
 ### `project.open`

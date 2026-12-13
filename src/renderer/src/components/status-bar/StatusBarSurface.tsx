@@ -1,4 +1,5 @@
 import { withShortcutHint } from '@/lib/keyboard/with-shortcut-hint'
+import { DevBadgeMount } from '@/app-shell/chrome/DevBadge'
 import { PanelsTopLeft } from 'lucide-react'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
@@ -84,6 +85,7 @@ export function StatusBarSurface({
         setMenuOpen(true)
       }}
     >
+      <DevBadgeMount />
       {!isPairedWebClientWindow() ? <PluginStatusBarItems alignment="left" /> : null}
       <StatusBarUsageArea controller={controller} />
 

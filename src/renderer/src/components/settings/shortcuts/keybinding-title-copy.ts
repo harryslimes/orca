@@ -44,6 +44,38 @@ const STATIC_TITLE_COPY = {
   'view.skills': () => translate('keybindings.title.viewSkills', 'Open skills'),
   'view.mobile': () => translate('keybindings.title.viewMobile', 'Open mobile'),
   'view.space': () => translate('keybindings.title.viewSpace', 'Open space'),
+  'sidebar.panel.vault': () =>
+    translate('keybindings.title.sidebarPanelVault', 'Open agents in right sidebar'),
+  'sidebar.panel.workspaces': () =>
+    translate(
+      'keybindings.title.sidebarPanelWorkspaces',
+      'Open attached worktrees in right sidebar'
+    ),
+  'sidebar.panel.prChecks': () =>
+    translate('keybindings.title.sidebarPanelPrChecks', 'Open PR checks in right sidebar'),
+  'sidebar.panel.botActivity': () =>
+    translate('keybindings.title.sidebarPanelBotActivity', 'Open bot activity in right sidebar'),
+  'sidebar.panel.botAutomations': () =>
+    translate(
+      'keybindings.title.sidebarPanelBotAutomations',
+      'Open bot automations in right sidebar'
+    ),
+  'sidebar.panel.botConnectors': () =>
+    translate('keybindings.title.sidebarPanelBotConnectors', 'Open connectors in right sidebar'),
+  'sidebar.panel.botChats': () =>
+    translate('keybindings.title.sidebarPanelBotChats', 'Open chats in right sidebar'),
+  'sidebar.panel.botPeople': () =>
+    translate('keybindings.title.sidebarPanelBotPeople', 'Open people in right sidebar'),
+  'view.automationsRuns': () =>
+    translate('keybindings.title.viewAutomationsRuns', 'Open automation runs'),
+  'workspaceCleanup.review': () =>
+    translate('keybindings.title.workspaceCleanupReview', 'Review workspaces for cleanup'),
+  'sidebar.projects.collapseAll': () =>
+    translate('keybindings.title.sidebarProjectsCollapseAll', 'Collapse all projects'),
+  'sidebar.projects.expandAll': () =>
+    translate('keybindings.title.sidebarProjectsExpandAll', 'Expand all projects'),
+  'app.checkForUpdates': () =>
+    translate('keybindings.title.appCheckForUpdates', 'Check for updates'),
   'sidebar.left.toggle': () => translate('keybindings.title.196b416429', 'Toggle sidebar'),
   'sidebar.projects.toggleCollapse': () =>
     translate('keybindings.title.5468defe61', 'Collapse / expand all projects'),

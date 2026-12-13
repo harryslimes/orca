@@ -186,6 +186,9 @@ export function createWebUiApi(): WebUiApi {
     performNativePaste: () => {
       document.execCommand?.('paste')
     },
+    requestForceReload: () => {
+      window.location.reload()
+    },
     performNativeSelectionAction: async (action) => {
       try {
         return document.execCommand?.(action === 'copy' ? 'copy' : 'selectAll') === true

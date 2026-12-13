@@ -14,6 +14,9 @@ import {
 
 const ACTION_ID = 'sidebar.projects.toggleCollapse'
 
+/** Runnable collapse-all and expand-all: the list sets every project to `collapsed` unless it already is. */
+export const PROJECTS_COLLAPSE_REQUEST_EVENT = 'orca:projects-collapse-request'
+
 function canToggleProjects(): boolean {
   const state = useAppStore.getState()
   return (
@@ -25,10 +28,22 @@ function canToggleProjects(): boolean {
   )
 }
 
-export function useProjectsCollapseShortcut(enabled: boolean, onToggle: () => void): void {
+export function useProjectsCollapseShortcut(
+  enabled: boolean,
+  onToggle: () => void,
+  allCollapsed: boolean
+): void {
   useEffect(() => {
     if (!enabled) {
       return
+    }
+    const onRequest = (event: Event): void => {
+      if (!(event instanceof CustomEvent) || typeof event.detail?.collapsed !== 'boolean') {
+        return
+      }
+      if (event.detail.collapsed !== allCollapsed && canToggleProjects()) {
+        onToggle()
+      }
     }
     const doubleTapDetector = new ModifierDoubleTapDetector()
     const processDoubleTap = (event: KeyboardEvent) =>
@@ -89,6 +104,7 @@ export function useProjectsCollapseShortcut(enabled: boolean, onToggle: () => vo
     addAppKeyListener('keydown', onKeyDown)
     addAppKeyListener('keyup', onKeyUp)
     window.addEventListener('blur', onBlur)
+    window.addEventListener(PROJECTS_COLLAPSE_REQUEST_EVENT, onRequest)
     const unsubscribeGuestShortcut = window.api.ui.onToggleProjectsCollapse?.(() => {
       if (canToggleProjects()) {
         onToggle()
@@ -99,6 +115,7 @@ export function useProjectsCollapseShortcut(enabled: boolean, onToggle: () => vo
       removeAppKeyListener('keydown', onKeyDown)
       removeAppKeyListener('keyup', onKeyUp)
       window.removeEventListener('blur', onBlur)
+      window.removeEventListener(PROJECTS_COLLAPSE_REQUEST_EVENT, onRequest)
     }
-  }, [enabled, onToggle])
+  }, [enabled, onToggle, allCollapsed])
 }

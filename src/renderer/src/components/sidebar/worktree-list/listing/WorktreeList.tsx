@@ -274,7 +274,8 @@ const WorktreeList = React.memo(function WorktreeList({
   })
   useProjectsCollapseShortcut(
     projectCollapseKeys.length > 0 && !filtersHideAllRows,
-    handleToggleAllProjects
+    handleToggleAllProjects,
+    allProjectsCollapsed
   )
   const announceProjectCollapse = useProjectsCollapseAllAnnouncement(
     Boolean(projectsCollapseTarget) &&

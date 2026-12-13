@@ -12,13 +12,9 @@ function setMaximized(next: MaximizedPane | null): void {
   listeners.forEach((listener) => listener())
 }
 
-export function subscribeMaximizedPane(listener: () => void): () => void {
+function subscribeMaximizedPane(listener: () => void): () => void {
   listeners.add(listener)
   return () => listeners.delete(listener)
-}
-
-export function getMaximizedPane(): MaximizedPane | null {
-  return maximized
 }
 
 function layoutHasGroup(node: TabGroupLayoutNode, groupId: string): boolean {
@@ -27,40 +23,43 @@ function layoutHasGroup(node: TabGroupLayoutNode, groupId: string): boolean {
     : layoutHasGroup(node.first, groupId) || layoutHasGroup(node.second, groupId)
 }
 
-/** Maximizes the focused group, or restores the layout if this worktree is already maximized. */
+/** Maximizes the group, or restores the layout if any group of this worktree is already maximized. */
 export function togglePaneMaximize(
   worktreeId: string,
-  focusedGroupId: string | undefined,
+  groupId: string | undefined,
   layout: TabGroupLayoutNode
 ): boolean {
   if (maximized?.worktreeId === worktreeId) {
     setMaximized(null)
     return true
   }
-  if (!focusedGroupId || layout.type === 'leaf' || !layoutHasGroup(layout, focusedGroupId)) {
+  if (!groupId || layout.type === 'leaf' || !layoutHasGroup(layout, groupId)) {
     return false
   }
-  setMaximized({ worktreeId, groupId: focusedGroupId })
+  setMaximized({ worktreeId, groupId })
   return true
 }
 
-/** Shows only the maximized group while it stays focused; moving focus elsewhere restores the split. */
+export function clearPaneMaximize(): void {
+  if (maximized) {
+    setMaximized(null)
+  }
+}
+
+/** Pure: only the maximized group while it stays focused; otherwise the full split tree. */
 export function layoutWhileMaximized(
+  pane: MaximizedPane | null,
   worktreeId: string,
   focusedGroupId: string | undefined,
   layout: TabGroupLayoutNode
 ): TabGroupLayoutNode {
-  if (!maximized || maximized.worktreeId !== worktreeId) {
+  if (!pane || pane.worktreeId !== worktreeId || focusedGroupId !== pane.groupId) {
     return layout
   }
-  if (focusedGroupId !== maximized.groupId || !layoutHasGroup(layout, maximized.groupId)) {
-    maximized = null
-    return layout
-  }
-  return { type: 'leaf', groupId: maximized.groupId }
+  return layoutHasGroup(layout, pane.groupId) ? { type: 'leaf', groupId: pane.groupId } : layout
 }
 
-/** Re-renders the caller when maximize toggles, so the split view picks up the filtered layout. */
-export function usePaneMaximizeSubscription(): void {
-  useSyncExternalStore(subscribeMaximizedPane, getMaximizedPane)
+/** Re-renders the caller when maximize toggles. */
+export function useMaximizedPane(): MaximizedPane | null {
+  return useSyncExternalStore(subscribeMaximizedPane, () => maximized)
 }

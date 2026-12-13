@@ -1,5 +1,6 @@
 import { sleepingMailUiApi } from './ui-sleeping-mail-api'
 import { historySwipeUiApi } from './ui-history-swipe-api'
+import { parseDevBadgeArgument } from '../../../shared/dev-badge/dev-badge'
 import type { AgentSessionAttachmentClipboardTarget } from '../../../shared/agent-session/agent-session-attachments'
 import { ipcRenderer, webFrame } from 'electron'
 import {
@@ -178,6 +179,7 @@ export const uiClipboardAndWindowControlsApi = {
   getZoomLevel: (): number => webFrame.getZoomLevel(),
   setZoomLevel: (level: number): void => webFrame.setZoomLevel(level),
   hasNativeTitleBarOverlay: process.argv.includes('--orca-title-bar-overlay'),
+  devBadge: parseDevBadgeArgument(process.argv),
   syncWindowChrome: (zoomFactor: number, colors?: TitleBarOverlayColors): void => {
     if (colors !== undefined) {
       ipcRenderer.send('ui:sync-window-chrome', zoomFactor, colors)

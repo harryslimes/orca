@@ -89,6 +89,8 @@ export type PluginViewRequestBody =
   | { kind: 'open-folder-workspace'; folderWorkspaceId: string }
   /** A host method that needs the window, by the name its renderer extension registered. */
   | { kind: 'extension'; name: string; params: PluginJsonValue }
+  /** A plugin worker's `workspace.open` of a paired Orca server's workspace (or folder key). */
+  | { kind: 'open-runtime-worktree'; worktreeId: string; executionHostId: `runtime:${string}` }
 
 export type PluginViewReplay = {
   tree: PluginDeclarativeNode | null

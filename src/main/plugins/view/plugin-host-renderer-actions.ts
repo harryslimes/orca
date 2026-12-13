@@ -14,6 +14,7 @@ export type PluginHostRendererActions = {
   openFolderWorkspace(folderWorkspaceId: string): Promise<void>
   openPanel(pluginKey: string, panelId: string): Promise<void>
   extension(name: string, params: PluginJsonValue): Promise<PluginJsonValue>
+  openRuntimeWorktree(worktreeId: string, executionHostId: `runtime:${string}`): Promise<void>
 }
 
 /** Sends one request to the main window's renderer; null when there is no window to ask. */
@@ -63,7 +64,10 @@ export function getPluginHostRendererActions(): PluginHostRendererActions | null
           await ask({ kind: 'open-panel', pluginKey, panelId })
         },
         extension: async (name, params) =>
-          (await ask({ kind: 'extension', name, params })).data ?? null
+          (await ask({ kind: 'extension', name, params })).data ?? null,
+        openRuntimeWorktree: async (worktreeId, executionHostId) => {
+          await ask({ kind: 'open-runtime-worktree', worktreeId, executionHostId })
+        }
       }
     : null
 }

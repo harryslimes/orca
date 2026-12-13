@@ -112,9 +112,17 @@ declare module 'orca' {
     /** The agents in the focused workspace, or in the one `workspaceId` names (rejected when no workspace has it): their terminal, title, agent kind, status, session and dispatched task. `agent.status.changed` reports each change after. `blocked` and `waiting` both mean the agent needs a person; which one appears depends on the agent. */
     "agents.list": { params: { workspaceId?: string } | undefined; result: { agents: { terminalId: string | null; title: string | null; agent: string | null; state: "working" | "blocked" | "waiting" | "done"; stateStartedAt: number; sessionId?: string | null; task?: { title: string } | null }[] } }
     /** Delivers a workspace, agent or editor event to this panel as `orca.on(event)`; needs the event's read capability, when it has one. The frame APIs call it for you. */
-    "events.subscribe": { params: { event: "workspace.created" | "workspace.removed" | "agent.status.changed" | "workspace.changed" | "editor.typography.changed" }; result: { ok: true } }
+    "events.subscribe": { params: { event: "workspace.created" | "workspace.removed" | "agent.status.changed" | "workspace.changed" | "editor.typography.changed" | "tab.changed" }; result: { ok: true } }
     /** The font family, size, weight, line height, ligatures, word wrap and minimap Orca's file editor uses now, editor zoom included. `editor.typography.changed` reports each change after. */
     "editor.readTypography": { params: Record<string, never> | undefined; result: { fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean } }
+    /** Lists the tabs of a workspace (every kind, in tab-bar order, by group) with the labels the tab bar shows, and which one is active. Pass `workspaceId` to read a workspace that is not focused. */
+    "tabs.list": { params: { workspaceId?: string } | undefined; result: { workspaceId: string; activeTabId: string | null; tabs: { tabId: string; kind: "terminal" | "chat" | "editor" | "browser" | "markdown" | "other"; label: string; groupId: string; index: number; pinned: boolean; active: boolean; agentSessionId: string | null }[]; truncated: boolean } }
+    /** Selects a tab, switching to its workspace first if needed, as a click on it does; desktop app only. */
+    "tabs.activate": { params: { tabId: string; workspaceId?: string }; result: { activated: true } }
+    /** The top-level view, whether the left and right sidebars are open, the right sidebar tab, whether the floating workspace is maximized, and the Settings page shown. Read-only; a plugin uses it to skip an action that is already done, such as opening a panel that is open. */
+    "ui.readState": { params: Record<string, never> | undefined; result: { view: string; leftSidebarOpen: boolean; rightSidebarOpen: boolean; rightSidebarTab: string | null; floatingWorkspaceMaximized: boolean | null; settingsPage: string | null } }
+    /** The Orca app version, the version plugins are gated against, the host API major and minor this Orca implements, the platform, and whether this is the desktop app or a headless server. */
+    "app.info": { params: Record<string, never> | undefined; result: { version: string; hostVersion: string; hostApi: { major: number; minor: number }; platform: "darwin" | "linux" | "win32"; surface: "desktop" | "server" } }
   }
   /** Workspace and agent events `on(event)` delivers, with the read capability of their domain. */
   export type PluginEvents = {
@@ -128,6 +136,8 @@ declare module 'orca' {
     "workspace.changed": { context: { workspaceId?: string; branch: string; displayName: string; terminals: { id: string; title?: string }[] } | null }
     /** What Orca's file editor uses changed (a setting or the editor zoom); the payload is what `editor.readTypography` now answers. Needs no capability. */
     "editor.typography.changed": { fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean }
+    /** The active tab of the focused workspace changed, within one workspace too (a click on another tab, or a switch of workspace); `workspaceId` is the id `workspace.list` gives it and `activeTabId` is what `tabs.list` names active, null when none. Needs `workspace:read`. */
+    "tab.changed": { workspaceId: string; activeTabId: string | null }
   }
   // </generated>
   export type HostMethod = keyof HostMethods

@@ -3,7 +3,7 @@ import type { PluginSurface } from '../frames/plugin-protocol'
 import * as stored from './plugin-host-api-storage-schemas'
 import { PLUGIN_PANEL_BRIDGE_API } from './plugin-host-api-panel-methods'
 import { PLUGIN_WORKER_ACTIONS_API } from './plugin-host-api-worker-actions'
-import { PLUGIN_EDITOR_TYPOGRAPHY_API } from './plugin-host-api-editor-typography'
+import { PLUGIN_HOST_API_1_11_METHODS } from './plugin-host-api-1-11-methods'
 import {
   PLUGIN_TERMINAL_ID_MAX_LENGTH,
   pluginWorkspaceContextSchema
@@ -288,7 +288,7 @@ export const PLUGIN_HOST_API = {
   }),
   ...PLUGIN_PANEL_BRIDGE_API,
   ...PLUGIN_WORKER_ACTIONS_API,
-  ...PLUGIN_EDITOR_TYPOGRAPHY_API
+  ...PLUGIN_HOST_API_1_11_METHODS
 }
 
 export type PluginHostApi = typeof PLUGIN_HOST_API

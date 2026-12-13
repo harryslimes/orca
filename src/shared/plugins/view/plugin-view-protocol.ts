@@ -6,7 +6,8 @@
 
 import type { PluginDeclarativeNode } from '../declarative/plugin-declarative-catalog'
 import type { PluginShotAct, PluginShotActResult } from './plugin-shot-acts'
-import type { PluginCommandAliasActionId } from '../contributions/plugin-command-actions'
+import type { PluginRunnableActionId } from '../contributions/plugin-command-actions'
+import type { PluginJsonValue } from '../workers/plugin-host-api-storage-schemas'
 import type { PluginPanelActionCall } from '../frames/plugin-frame-bridge'
 
 export const PLUGIN_VIEW_REQUEST_CHANNEL = 'plugins:viewRequest'
@@ -83,9 +84,11 @@ export type PluginViewRequestBody =
   /** A plugin worker's `editor.open`: a workspace file, by path inside the workspace. */
   | { kind: 'open-file'; worktreeId: string; relativePath: string }
   /** A plugin worker's `commands.run`: always the built-in action, never a plugin's override. */
-  | { kind: 'run-action'; action: PluginCommandAliasActionId }
+  | { kind: 'run-action'; action: PluginRunnableActionId }
   /** A plugin worker's `workspace.open` of a folder workspace, which the runtime cannot activate. */
   | { kind: 'open-folder-workspace'; folderWorkspaceId: string }
+  /** A host method that needs the window, by the name its renderer extension registered. */
+  | { kind: 'extension'; name: string; params: PluginJsonValue }
 
 export type PluginViewReplay = {
   tree: PluginDeclarativeNode | null
@@ -122,7 +125,13 @@ export type PluginViewDrawnPanel = {
 
 export type PluginViewReply =
   /** `restored`: on `end-capture` after `--act`, whether the panel's atoms were put back. */
-  | { requestId: string; ok: true; panel?: PluginViewDrawnPanel; restored?: boolean }
+  | {
+      requestId: string
+      ok: true
+      panel?: PluginViewDrawnPanel
+      restored?: boolean
+      data?: PluginJsonValue
+    }
   | { requestId: string; ok: false; code: string; message: string }
 
 /** The renderer could not show the view; `code` is a stable reason callers may branch on. */

@@ -41,9 +41,21 @@ export const PLUGIN_COMMAND_ACTION_SINCE: Record<PluginCommandAliasActionId, str
   'sidebar.ports.toggle': PLUGIN_SCHEMA_SINCE_V1
 }
 
+export const PLUGIN_RUNNABLE_ACTION_IDS = [...PLUGIN_COMMAND_ALIAS_ACTION_IDS] as const
+
+export type PluginRunnableActionId = (typeof PLUGIN_RUNNABLE_ACTION_IDS)[number]
+
+export const PLUGIN_RUNNABLE_ACTION_SINCE: Record<PluginRunnableActionId, string> = {
+  ...PLUGIN_COMMAND_ACTION_SINCE
+}
+
 const PLUGIN_COMMAND_ALIAS_ACTION_ID_SET = new Set<string>(PLUGIN_COMMAND_ALIAS_ACTION_IDS)
 
 export function isPluginCommandAliasActionId(value: string): value is PluginCommandAliasActionId {
+  return PLUGIN_COMMAND_ALIAS_ACTION_ID_SET.has(value)
+}
+
+export function isPluginRunnableActionId(value: string): value is PluginRunnableActionId {
   return PLUGIN_COMMAND_ALIAS_ACTION_ID_SET.has(value)
 }
 

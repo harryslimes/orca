@@ -41,6 +41,8 @@ import {
   openWorkspaceFile,
   runBuiltInAction
 } from './plugin-view-host-actions'
+import { runPluginViewExtension } from './extensions'
+import { PluginViewExtensionError } from './extensions/types'
 
 type Failure = Extract<PluginViewReply, { ok: false }>
 
@@ -221,6 +223,20 @@ async function openEditor(
   return captureOpenEditor(requestId, fileId, capture)
 }
 
+async function runExtension(
+  request: Extract<PluginViewRequest, { kind: 'extension' }>
+): Promise<PluginViewReply> {
+  try {
+    const data = await runPluginViewExtension(request.name, request.params)
+    return { requestId: request.requestId, ok: true, data }
+  } catch (error) {
+    if (error instanceof PluginViewExtensionError) {
+      return fail(request.requestId, error.code, error.message)
+    }
+    throw error
+  }
+}
+
 export async function handlePluginViewRequest(
   request: PluginViewRequest
 ): Promise<PluginViewReply> {
@@ -240,6 +256,8 @@ export async function handlePluginViewRequest(
         return runBuiltInAction(request)
       case 'open-folder-workspace':
         return openFolderWorkspace(request)
+      case 'extension':
+        return await runExtension(request)
       case 'end-capture': {
         endPluginShotReplay()
         usePluginViewCaptureStore.getState().end(request.captureId)

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
-import { PLUGIN_COMMAND_ALIAS_ACTION_IDS } from '../contributions/plugin-command-actions'
+import { PLUGIN_RUNNABLE_ACTION_IDS } from '../contributions/plugin-command-actions'
 import { parseWorkspaceKey } from '../../workspace/identity/workspace-scope'
 import { spec, WORKER_ONLY } from './plugin-host-method-spec'
 
@@ -250,8 +250,8 @@ const editorOpenResult = lazyZodSchema(() => z.object({ opened: z.literal(true) 
 
 const commandsRunParams = lazyZodSchema(() =>
   z.strictObject({
-    /** A built-in action, the same list `contributes.commands[].action` takes. */
-    action: z.enum(PLUGIN_COMMAND_ALIAS_ACTION_IDS)
+    /** A built-in action; the same ids a command alias takes, plus any runnable ones added later. */
+    action: z.enum(PLUGIN_RUNNABLE_ACTION_IDS)
   })
 )
 const commandsRunResult = lazyZodSchema(() => z.object({ ran: z.literal(true) }))
